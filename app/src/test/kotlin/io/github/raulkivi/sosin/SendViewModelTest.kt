@@ -6,6 +6,7 @@ import io.github.raulkivi.sosin.core.Signal
 import io.github.raulkivi.sosin.history.Direction
 import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.MorseTransmitter
+import io.github.raulkivi.sosin.send.SendUiState
 import io.github.raulkivi.sosin.send.SendViewModel
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Dispatchers
@@ -163,5 +164,21 @@ class SendViewModelTest {
         vm.send() // already sending
         advanceUntilIdle()
         assertEquals(listOf("sos"), history.texts(Direction.SENT))
+    }
+
+    @Test
+    fun `a message longer than the limit is cut so it cannot exhaust memory when sent`() {
+        val vm = viewModel()
+        vm.onTextChange("e".repeat(SendUiState.MAX_MESSAGE_LENGTH + 50))
+        assertEquals(SendUiState.MAX_MESSAGE_LENGTH, vm.state.value.text.length)
+        assertEquals(SendUiState.MAX_MESSAGE_LENGTH, vm.state.value.morse.count { it == '.' })
+    }
+
+    @Test
+    fun `a message at the limit is kept whole`() {
+        val vm = viewModel()
+        val text = "e".repeat(SendUiState.MAX_MESSAGE_LENGTH)
+        vm.onTextChange(text)
+        assertEquals(text, vm.state.value.text)
     }
 }

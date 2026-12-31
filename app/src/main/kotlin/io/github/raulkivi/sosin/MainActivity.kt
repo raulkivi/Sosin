@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -91,6 +92,14 @@ class MainActivity : ComponentActivity() {
         initializer { QuickMessagesViewModel(StoredQuickMessageRepository(SharedPreferencesTextStorage(messages, "quick_messages"))) }
     }
 
+    private val receiveViewModel: ReceiveViewModel by viewModels { viewModelFactory }
+
+    /** The microphone and camera are used only while the app is on screen. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) receiveViewModel.stop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -98,7 +107,7 @@ class MainActivity : ComponentActivity() {
             SosinTheme {
                 SosinApp(
                     sendViewModel = viewModel(factory = viewModelFactory),
-                    receiveViewModel = viewModel(factory = viewModelFactory),
+                    receiveViewModel = receiveViewModel,
                     settingsViewModel = viewModel(factory = viewModelFactory),
                     historyViewModel = viewModel(factory = viewModelFactory),
                     quickMessagesViewModel = viewModel(factory = viewModelFactory),

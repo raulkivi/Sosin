@@ -58,6 +58,7 @@ Every pull request is also built by GitHub Actions, which attaches the debug APK
 Documentation lives in `docs/`:
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
+- [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, findings and their status.
 - [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
 
 ## Status and known limits

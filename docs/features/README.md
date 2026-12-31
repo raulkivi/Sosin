@@ -24,7 +24,8 @@ which tests cover it and how to change it.
 | 15 | [Message history and quick messages](15-message-history.md) | history, send, receive |
 | 16 | [Calibration and signal meter](16-calibration-signal-meter.md) | core, receive, settings |
 
-The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
+The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md); security threats and their
+mitigations in [../security/THREAT_MODEL.md](../security/THREAT_MODEL.md).
 
 ## Conventions
 
@@ -42,6 +43,8 @@ The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
 2. Change or add a test listed under *Tests* so that it fails for the new behaviour.
 3. Change the code listed under *Implementation* until `./gradlew test` passes.
 4. Update the feature file in the same commit: behaviour, code references, tests, limits.
+5. If the change touches permissions, stored data, input handling or the build pipeline, review
+   [../security/THREAT_MODEL.md](../security/THREAT_MODEL.md) and update it.
 
 ## Adding a feature
 
@@ -51,11 +54,11 @@ The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
 
 | To add | Implement | Register in |
 |---|---|---|
-| An alphabet (e.g. Cyrillic) | [`MorseAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L4) (usually a `TableAlphabet`) | [`Alphabets`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L24), then the codec created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
-| A way to send (e.g. screen flash, Bluetooth) | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) | a new [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) value, the map in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) and the label in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L44) |
+| An alphabet (e.g. Cyrillic) | [`MorseAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L4) (usually a `TableAlphabet`) | [`Alphabets`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L24), then the codec created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
+| A way to send (e.g. screen flash, Bluetooth) | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) | a new [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) value, the map in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) and the label in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L44) |
 | A way to receive that is pulled (e.g. light sensor) | [`LevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L12) | a new [`ReceiveSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L24) value and its detector settings in [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L165) |
 | A setting | a field in [`MorseSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L6) | storage in [`SharedPreferencesSettingsRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SharedPreferencesSettingsRepository.kt#L9), a handler in [`SettingsViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L19) and a control in [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L25) |
-| A place that saves messages (e.g. a file or database) | [`TextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L8), or [`HistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L32) for a different history altogether | the repositories created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
+| A place that saves messages (e.g. a file or database) | [`TextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L8), or [`HistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L32) for a different history altogether | the repositories created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
 | A different decoding strategy | a class with the role of [`SignalDecoder`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L9) | the constructor of [`MorseReceiver`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L16) |
 
 Logic that does not need Android belongs in `core/`, where it can be unit tested on the JVM.

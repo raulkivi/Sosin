@@ -26,6 +26,11 @@ data class SendUiState(
     val error: String? = null,
 ) {
     val canSend get() = !sending && morse.isNotEmpty() && channels.isNotEmpty()
+
+    companion object {
+        /** Longer messages are cut: the whole message is rendered to audio in memory before it is played. */
+        const val MAX_MESSAGE_LENGTH = 250
+    }
 }
 
 class SendViewModel(
@@ -38,8 +43,9 @@ class SendViewModel(
     val state: StateFlow<SendUiState> = _state.asStateFlow()
     private var job: Job? = null
 
-    fun onTextChange(text: String) = _state.update {
-        it.copy(text = text, morse = codec.encode(text), unsupported = codec.unsupported(text))
+    fun onTextChange(text: String) {
+        val limited = text.take(SendUiState.MAX_MESSAGE_LENGTH)
+        _state.update { it.copy(text = limited, morse = codec.encode(limited), unsupported = codec.unsupported(limited)) }
     }
 
     fun toggleChannel(channel: Channel) = _state.update {
