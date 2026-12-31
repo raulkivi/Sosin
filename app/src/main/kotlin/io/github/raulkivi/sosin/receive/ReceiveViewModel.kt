@@ -116,8 +116,8 @@ class ReceiveViewModel(
         when (source) {
             // A beep stands far above the narrow-band noise floor.
             ReceiveSource.MICROPHONE -> EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
-            // A distant flashlight changes average brightness only modestly.
-            ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.15, minAbsoluteRange = 0.04)
+            // The tracked spot only reports a light that changed by 0.1; less than that is sensor noise.
+            ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.2, minAbsoluteRange = 0.08)
         },
     )
 }

@@ -100,7 +100,7 @@ fun ReceiveScreen(
                     .clip(RoundedCornerShape(12.dp)),
             )
             Text(
-                "Hold the phone still and keep the flashing light in the middle of the picture.",
+                "Hold the phone still with the flashing light anywhere in the picture. A circle marks the light being read.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }

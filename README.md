@@ -12,7 +12,7 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 |---|---|
 | **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
 | **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
-| **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
+| **Receive by light** | Point the back camera at the flashing light. The app finds the light anywhere in the picture, marks it with a circle and decodes its flashes. |
 | **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
 | **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
 | **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
@@ -31,9 +31,9 @@ letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`-
 Tips:
 
 - Sound: keep the phones within a metre or two and turn media volume up.
-- Light: hold the receiving phone still, keep the light in the middle of the picture, and prefer
-  a dim room and a slower speed (5–10 wpm). The camera's auto-exposure works against sudden
-  brightness changes, so light is less reliable than sound.
+- Light: tap **Listen** a moment before the other phone starts sending (the camera first fixes its
+  exposure), hold the receiving phone still and prefer a slower speed (5–10 wpm). The light can be
+  anywhere in the picture; a circle appears on it once its flashing has been noticed.
 
 ## Build and install
 
