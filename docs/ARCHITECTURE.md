@@ -63,7 +63,8 @@ transmitter and the microphone source only read them. The test tone in Settings 
 **History:** `SendViewModel` (when a transmission starts) and `ReceiveViewModel` (when a listening
 session is stopped, cleared or its source switched) save messages through `MessageRecorder`.
 `StoredHistoryRepository` stamps them with a `WallClock`, keeps the latest 100 and writes them with
-`HistoryCodec` to a `TextStorage` (`SharedPreferencesTextStorage`). `HistoryViewModel` lists, deletes
+`HistoryCodec` to a `TextStorage` (`SharedPreferencesTextStorage` wrapped in `EncryptedTextStorage`, which
+encrypts the text with a key from the Android Keystore). `HistoryViewModel` lists, deletes
 and clears; `QuickMessagesViewModel` manages the one-tap presets of the Send screen the same way.
 
 ## SOLID

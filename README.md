@@ -48,9 +48,11 @@ Requirements: JDK 17+ and the Android SDK (platform 35). Android Studio provides
 ```
 
 Every pull request is also built by GitHub Actions, which attaches the debug APK
-(`sosin-debug-apk`) to the workflow run.
+(`sosin-debug-apk`) to the workflow run. The debug APK is for testing only.
 
-Pushing a version tag such as `v1.1` publishes a GitHub release with the APK; see [docs/RELEASING.md](docs/RELEASING.md).
+Pushing a version tag such as `v1.2` publishes a GitHub release with the signed release APK; see
+[docs/RELEASING.md](docs/RELEASING.md), also for the signing key and for what to do when the build reports
+"Dependency verification failed" after a dependency change.
 
 ## Project layout
 
@@ -63,7 +65,7 @@ Documentation lives in `docs/`:
 - **Location:** "Add my location" on the Send tab puts your GPS position into the message; a received position opens in a map ([details](docs/features/18-send-location.md)).
 - **Languages:** English and Estonian; the app follows the phone's language ([details](docs/features/17-languages.md)).
 - [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review against One UI guidelines, improvements made and open items.
-- [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, open findings and the controls in place.
+- [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, open findings, accepted risks and the controls in place.
 - [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
 
 ## Status and known limits

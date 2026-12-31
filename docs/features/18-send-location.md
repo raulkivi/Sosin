@@ -47,7 +47,7 @@ ready to be sent like any other text. A position in a received message is recogn
 | Android location service | [`SystemLocationSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/location/LocationSource.kt#L21) |
 | Asking, time limit, adding to the message, problems | [`SendViewModel.addLocation`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L65), [`LocationProblem`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L24), [`SendViewModel.LOCATION_TIMEOUT_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L129) |
 | Button, permission request, problem texts | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L67) |
-| Wiring | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L40) |
+| Wiring | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
 | Permissions | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` in [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 
 ## Tests

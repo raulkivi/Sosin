@@ -1,0 +1,13 @@
+# Proposes updates as pull requests; nothing is merged automatically.
+version: 2
+updates:
+  # Keeps the commit pins of the workflow actions current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  # A dependency update also needs new checksums: see "Dependency verification" in docs/RELEASING.md.
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly

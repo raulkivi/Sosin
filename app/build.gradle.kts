@@ -16,9 +16,27 @@ android {
         versionName = "1.1"
     }
 
+    // The release is signed with the owner's key. On GitHub the release workflow provides it from the repository's
+    // secrets (docs/RELEASING.md); without these variables the release APK is built unsigned.
+    val keystoreFile = System.getenv("SOSIN_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("SOSIN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SOSIN_KEY_ALIAS")
+                keyPassword = System.getenv("SOSIN_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Not debuggable, and unused code and resources are removed.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

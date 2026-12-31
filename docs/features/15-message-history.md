@@ -58,7 +58,9 @@ Quick messages:
 | History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L56), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L101) |
 | Quick message chips and the save button | [`QuickMessageCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L160) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L67) |
 | History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L86), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L126) in `SosinApp` |
-| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L40) |
+| Encryption of the stored text (decorator around any `TextStorage`) | [`EncryptedTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/EncryptedTextStorage.kt#L18), [`TextCipher`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/EncryptedTextStorage.kt#L4) |
+| AES-GCM cipher and its key in the Android Keystore | [`AesGcmTextCipher`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/AesGcmTextCipher.kt#L12), [`KeystoreKey`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/KeystoreKey.kt#L13) |
+| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
 
 `SendViewModel` and `ReceiveViewModel` receive only a `MessageRecorder`; reading, deleting and
 clearing are available to `HistoryViewModel` alone. Everything except `SharedPreferencesTextStorage`
@@ -81,7 +83,11 @@ and the composables is plain Kotlin. Both lists live in the preferences file `me
   session saved only once, a continued session replaces its entry, clear and source switch save and
   start a new session.
 - [`FakeHistory.kt`](../../app/src/test/kotlin/io/github/raulkivi/sosin/FakeHistory.kt) holds the test doubles: `FakeTextStorage`, `FakeClock`, `FakeMessageRecorder`.
-- `SharedPreferencesTextStorage` and the composables are thin and are verified on a device.
+- [`EncryptedTextStorageTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/EncryptedTextStorageTest.kt) – nothing readable is stored,
+  restart, text of an earlier version is encrypted on first read, undecryptable text, failed encryption.
+- [`AesGcmTextCipherTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/AesGcmTextCipherTest.kt) – round trip, a new nonce every time,
+  changed text and a wrong key are refused, an unavailable key does not crash.
+- `SharedPreferencesTextStorage`, `KeystoreKey` and the composables are thin and are verified on a device.
 
 ## Changing this feature
 
@@ -92,13 +98,19 @@ and the composables is plain Kotlin. Both lists live in the preferences file `me
   new field at the *end* of the line in `HistoryCodec`, accepting lines without it so that stored
   histories stay readable. Start with a test in `HistoryCodecTest`.
 - **Other storage** (file, database): implement `TextStorage`, or `HistoryRepository` /
-  `QuickMessageRepository` directly, and swap it in `MainActivity`.
+  `QuickMessageRepository` directly, and swap it in `MainActivity`; wrap it in `EncryptedTextStorage` there.
+- **Other encryption:** implement `TextCipher` and pass it to `EncryptedTextStorage`. To change the stored form,
+  use a new `MARK` and keep reading the old one.
 - **Save at another moment** (for example only completed transmissions): move the `history.record`
   call in `SendViewModel.send`; for receiving, change the callers of `ReceiveViewModel.saveToHistory`.
 - **Search, filter by direction, share:** `HistoryViewModel` and `HistoryScreen`; the repository needs no change.
 
 ## Known limits
 
+- History and quick messages are stored encrypted with a key in the Android Keystore
+  ([threat model](../security/THREAT_MODEL.md#controls-in-place)). If that key is lost or unusable, the stored
+  history reads as empty and the quick messages return to the presets; while encryption does not work, changes are
+  not saved, because a readable text is never written.
 - History and quick messages are excluded from cloud backup and device-to-device transfer
   ([threat model](../security/THREAT_MODEL.md#controls-in-place)), so they do not move to a new phone.
 - A received text is saved only at Stop, Clear or a source switch (leaving the Receive tab and
