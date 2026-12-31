@@ -83,6 +83,23 @@ class ReceiveViewModelTest {
     }
 
     @Test
+    fun `camera source decodes a light that is only a little brighter than its background`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        samplesFor("tere").forEach { vm.onCameraLevel(it.copy(level = if (it.level > 0) 0.62 else 0.5)) }
+        assertEquals("TERE", vm.state.value.text)
+    }
+
+    @Test
+    fun `camera source treats brightness changes smaller than the tracker reports as noise`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        samplesFor("tere").forEach { vm.onCameraLevel(it.copy(level = if (it.level > 0) 0.26 else 0.2)) }
+        assertEquals("", vm.state.value.text)
+        assertFalse(vm.state.value.signalOn)
+    }
+
+    @Test
     fun `camera levels are ignored unless listening on the camera`() = runTest {
         samplesFor("sos").forEach { vm.onCameraLevel(it) }
         vm.start() // microphone

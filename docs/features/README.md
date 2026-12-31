@@ -20,6 +20,7 @@ which tests cover it and how to change it.
 | 11 | [Receive by camera](11-receive-camera.md) | receive |
 | 12 | [App shell: tabs, theme and wiring](12-app-shell.md) | app |
 | 13 | [Settings: signal speed and tone frequency](13-settings.md) | settings |
+| 14 | [Reliable light reception: bright-spot tracking and exposure lock](14-reliable-light-reception.md) | core, receive |
 
 The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
 
