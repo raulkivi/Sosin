@@ -12,7 +12,7 @@ The app follows the phone's language and can be given its own language in the sy
 - Texts with numbers or names in them are templates with placeholders (`%1$d`, `%1$s`), so word order can differ
   between languages. The text that depends on a count ("All 3 saved messages will be deleted") is a plural resource.
 - Dates in the history follow the phone's language and region.
-- Not translated on purpose: the app name, Morse code itself, the default quick messages (SOS, OK, HELP, TERE),
+- Not translated on purpose: the app name, Morse code itself, the SOS button's title and the default quick messages (OK, HELP, TERE),
   and messages that are stored (they stay as they were typed or received).
 
 ## Implementation

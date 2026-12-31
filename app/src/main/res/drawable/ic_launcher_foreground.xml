@@ -3,9 +3,16 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- "S" in Morse: three dots, above a dash -->
-    <path android:fillColor="#FFD166" android:pathData="M36,44m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
-    <path android:fillColor="#FFD166" android:pathData="M54,44m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
-    <path android:fillColor="#FFD166" android:pathData="M72,44m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
-    <path android:fillColor="#FFFFFF" android:pathData="M36,59h36a5,5 0,0 1,0 10h-36a5,5 0,0 1,0 -10z" />
+    <!-- A lamp (bottom left) sending SOS: three dots, three dashes and three dots radiate from it.
+         Everything lies inside the 66dp circle that every launcher shape shows. -->
+    <path android:fillColor="#FFB020" android:pathData="M30.50,71.00a6.5,6.5 0 1,0 13.0,0a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FFB020" android:pathData="M49.85,66.86a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFB020" android:pathData="M45.71,59.69a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFB020" android:pathData="M38.54,55.55a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFB020" android:pathData="M71.11,61.16a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFB020" android:pathData="M61.27,44.13a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFB020" android:pathData="M44.24,34.29a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:strokeColor="#FFB020" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M63.85,68.18A27,27 0 0 0 61.67,60.02" />
+    <path android:strokeColor="#FFB020" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M58.84,55.13A27,27 0 0 0 52.87,49.16" />
+    <path android:strokeColor="#FFB020" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M47.98,46.33A27,27 0 0 0 39.82,44.15" />
 </vector>

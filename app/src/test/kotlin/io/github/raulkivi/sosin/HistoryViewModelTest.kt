@@ -79,7 +79,7 @@ class QuickMessagesViewModelTest {
     fun `add and remove change the stored list`() {
         vm.add("on my way")
         vm.remove("OK")
-        assertEquals(listOf("SOS", "HELP", "TERE", "on my way"), repository.messages.value)
+        assertEquals(listOf("HELP", "TERE", "on my way"), repository.messages.value)
         assertEquals(repository.messages.value, vm.messages.value)
     }
 }

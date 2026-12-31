@@ -12,7 +12,7 @@
     <string name="open_map">Open in map</string>
     <string name="open_map_of">Open in map: %1$s</string>
     <string name="no_map_app">No map app was found on this phone.</string>
-    <string name="morse_code">Morse code</string>
+    <string name="morse_marks_description">Morse code: %1$s</string>
     <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Message</string>
     <string name="send_message_placeholder">Type your message</string>
@@ -31,7 +31,7 @@
     <string name="send_error">Could not send: %1$s</string>
     <string name="send_stop">Stop sending</string>
     <string name="send_choose_channel">Choose at least one way to send.</string>
-    <string name="send_action">Send</string>
+    <string name="send_action">Send message</string>
     <string name="quick_title">Quick messages</string>
     <string name="quick_edit">Edit</string>
     <string name="quick_done">Done</string>
@@ -60,7 +60,7 @@
     <string name="signal_on">Signal</string>
     <string name="signal_waiting">Waiting</string>
     <string name="meter_description">Signal level meter</string>
-    <string name="meter_help">Bar: signal level. Line: the level that counts as a signal. The bar should jump past the line on every dot and dash and fall well below it in between.</string>
+    <string name="meter_help">Bars: the signal level over the last seconds. Line: the level that counts as a signal. The bars should rise above the line on every dot and dash and fall well below it in between.</string>
     <string name="direction_sent">Sent</string>
     <string name="direction_received">Received</string>
     <string name="history_entry_header">%1$s · %2$s</string>
@@ -87,6 +87,9 @@
     <string name="settings_test_description">Plays the letter V (· · · –) at the speed and frequency above, so you can check volume and pitch.</string>
     <string name="settings_test_error">The test tone could not be played: %1$s</string>
     <string name="settings_reset">Reset to defaults</string>
+    <string name="sos_action">SOS</string>
+    <string name="sos_hint">Tap to send now. Repeats until stopped.</string>
+    <string name="sos_description">Send SOS now</string>
     <plurals name="history_clear_text">
         <item quantity="one">The saved message will be deleted.</item>
         <item quantity="other">All %1$d saved messages will be deleted.</item>

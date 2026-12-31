@@ -95,6 +95,25 @@ class AppScreensTest {
     }
 
     @Test
+    fun `sos is sent with one tap, without typing anything, and can be stopped`() {
+        showApp()
+        compose.onNodeWithContentDescription("Send SOS now").assertIsEnabled().performClick()
+        compose.onNodeWithText("Stop sending").assertExists()
+        compose.onNodeWithContentDescription("Send SOS now").assertIsNotEnabled()
+        picture("send-sos")
+
+        compose.onNodeWithText("Stop sending").performClick()
+        compose.onNodeWithContentDescription("Send SOS now").assertIsEnabled()
+    }
+
+    @Test
+    fun `the message is shown as dots and dashes that a screen reader can read out`() {
+        showApp()
+        compose.onNodeWithContentDescription("Message").performTextInput("Tere")
+        compose.onNodeWithContentDescription("Morse code: - . .-. .").assertExists()
+    }
+
+    @Test
     fun `one tap adds the location to the message once the permission is given`() {
         shadowOf(ApplicationProvider.getApplicationContext<Application>())
             .grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -123,8 +142,8 @@ class AppScreensTest {
     @Test
     fun `a quick message fills the message field and can be removed in edit mode`() {
         showApp()
-        compose.onNodeWithText("SOS").performClick()
-        compose.onNodeWithText("3 / 250").assertExists()
+        compose.onNodeWithText("TERE").performClick()
+        compose.onNodeWithText("4 / 250").assertExists()
 
         compose.onNodeWithText("Edit").performClick()
         picture("send-quick-messages-edit")
@@ -249,7 +268,6 @@ class AppScreensTest {
 
     /** The Send button, as opposed to the Send tab and the screen title. */
     private fun sendButton() = compose.onNode(
-        androidx.compose.ui.test.hasText("Send") and androidx.compose.ui.test.hasClickAction() and
-            !androidx.compose.ui.test.isSelectable(),
+        androidx.compose.ui.test.hasText("Send message") and androidx.compose.ui.test.hasClickAction(),
     )
 }

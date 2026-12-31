@@ -8,7 +8,9 @@ import android.location.LocationManager
 import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import android.graphics.Color
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -86,7 +88,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Messages are not shown when flipping through recent apps; taking a screenshot stays possible.
         setRecentsScreenshotEnabled(false)
-        enableEdgeToEdge()
+        // The app is always dark, so the system bars always get light icons.
+        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
             SosinTheme {
                 SosinApp(

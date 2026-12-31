@@ -48,8 +48,8 @@ interface QuickMessageRepository {
 
 /** Rules for quick messages. */
 object QuickMessages {
-    /** What a new installation offers. */
-    val DEFAULTS = listOf("SOS", "OK", "HELP", "TERE")
+    /** What a new installation offers. SOS is not among them: it has its own button on the Send screen. */
+    val DEFAULTS = listOf("OK", "HELP", "TERE")
     const val MAX_COUNT = 12
 
     /** Whether [text] can be added to [existing]: not blank, not already there (ignoring case), and there is room. */

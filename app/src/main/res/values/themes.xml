@@ -1,3 +1,6 @@
 <resources>
-    <style name="Theme.Sosin" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The window behind the app is as dark as the app in light and dark mode alike, so starting it never flashes white. -->
+    <style name="Theme.Sosin" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+    </style>
 </resources>

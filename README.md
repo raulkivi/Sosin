@@ -10,13 +10,14 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 
 | | How |
 |---|---|
+| **SOS** | One tap on the red button sends SOS with the flashlight and sound and repeats it until you stop it. |
 | **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
 | **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
 | **Receive by light** | Point the back camera at the flashing light. The app finds the light anywhere in the picture, marks it with a circle and decodes its flashes. |
 | **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
-| **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
-| **Signal meter** | While listening, a bar shows the signal level and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
-| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–20 000 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
+| **Quick messages** | One-tap presets on the Send tab (OK, HELP, TERE); add your own from the current message or remove them. |
+| **Signal meter** | While listening, bars show the signal level of the last seconds and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
+| **Settings** | The sliders button opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–20 000 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
 
 The receiver works out the sender's speed and tone frequency by itself, so both phones do not need the same settings.
 
@@ -76,7 +77,7 @@ Documentation lives in `docs/`:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
 - **Location:** "Add my location" on the Send tab puts your GPS position into the message; a received position opens in a map ([details](docs/features/18-send-location.md)).
 - **Languages:** English and Estonian; the app follows the phone's language ([details](docs/features/17-languages.md)).
-- [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review against One UI guidelines, improvements made and open items.
+- [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review, the "Signal" design, improvements made and open items.
 - [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, open findings, accepted risks and the controls in place.
 - [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
 
