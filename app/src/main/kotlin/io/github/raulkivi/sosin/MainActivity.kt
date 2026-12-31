@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings) }
-        initializer { SettingsViewModel(settingsRepository) }
+        initializer { SettingsViewModel(settingsRepository, ToneTransmitter(toneHz)) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -118,6 +118,8 @@ private fun SosinApp(
     val sendState by sendViewModel.state.collectAsStateWithLifecycle()
     val receiveState by receiveViewModel.state.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    val testTone by settingsViewModel.testTone.collectAsStateWithLifecycle()
+    val signalMeter = receiveViewModel.meter.collectAsStateWithLifecycle() // read only where it is drawn
 
     fun select(newTab: Tab) {
         // The flashlight and the camera cannot be used at once, and hearing our own beeps is pointless.
@@ -177,6 +179,9 @@ private fun SosinApp(
                 onWpmChange = settingsViewModel::onWpmChange,
                 onToneHzChange = settingsViewModel::onToneHzChange,
                 onReset = settingsViewModel::resetToDefaults,
+                testTone = testTone,
+                onPlayTestTone = settingsViewModel::playTestTone,
+                onStopTestTone = settingsViewModel::stopTestTone,
                 modifier = Modifier.padding(padding),
             )
             tab == Tab.SEND -> SendScreen(
@@ -196,6 +201,7 @@ private fun SosinApp(
                 onStop = receiveViewModel::stop,
                 onClear = receiveViewModel::clear,
                 onCameraLevel = receiveViewModel::onCameraLevel,
+                meter = { signalMeter.value },
                 modifier = Modifier.padding(padding),
             )
         }

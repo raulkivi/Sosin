@@ -2,10 +2,14 @@ package io.github.raulkivi.sosin.receive
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.raulkivi.sosin.core.DecibelLevelScale
 import io.github.raulkivi.sosin.core.EdgeDetector
+import io.github.raulkivi.sosin.core.LevelScale
+import io.github.raulkivi.sosin.core.LinearLevelScale
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseReceiver
 import io.github.raulkivi.sosin.core.MorseTiming
+import io.github.raulkivi.sosin.core.Reception
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +27,12 @@ data class ReceiveUiState(
     val morse: String = "",
     val text: String = "",
     val signalOn: Boolean = false,
+    /** Tone frequency the microphone is currently locked onto; null when not listening by microphone. */
+    val detectedToneHz: Int? = null,
 )
+
+/** Where the signal meter stands: the current level and the on/off threshold, each 0..1 along the bar. */
+data class SignalMeter(val level: Float = 0f, val threshold: Float = 0f)
 
 /**
  * Decodes incoming Morse. Microphone levels are pulled from [microphone] while listening;
@@ -37,6 +46,11 @@ class ReceiveViewModel(
     private val _state = MutableStateFlow(ReceiveUiState())
     val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
 
+    // Kept apart from [state] because it changes many times a second.
+    private val _meter = MutableStateFlow(SignalMeter())
+    val meter: StateFlow<SignalMeter> = _meter.asStateFlow()
+    private var meterShownAtMs: Long? = null
+
     private val lock = Any()
     private var receiver = newReceiver(ReceiveSource.MICROPHONE)
     private var job: Job? = null
@@ -46,6 +60,7 @@ class ReceiveViewModel(
         stop()
         synchronized(lock) { receiver = newReceiver(source) }
         _state.value = ReceiveUiState(source = source)
+        resetMeter()
     }
 
     fun start() {
@@ -62,12 +77,14 @@ class ReceiveViewModel(
     fun stop() {
         job?.cancel()
         job = null
-        _state.update { it.copy(listening = false, signalOn = false) }
+        _state.update { it.copy(listening = false, signalOn = false, detectedToneHz = null) }
+        resetMeter()
     }
 
     fun clear() {
         synchronized(lock) { receiver.reset() }
         _state.update { it.copy(morse = "", text = "", signalOn = false) }
+        resetMeter()
     }
 
     /** Called from the camera analysis thread. */
@@ -83,8 +100,42 @@ class ReceiveViewModel(
             receiver.snapshot(sample.timestampMs, MorseTiming.fromWpm(settings.value.wpm).unitMs)
         }
         _state.update {
-            if (it.listening) it.copy(morse = reception.morse, text = reception.text, signalOn = reception.signalOn) else it
+            if (it.listening) {
+                it.copy(
+                    morse = reception.morse,
+                    text = reception.text,
+                    signalOn = reception.signalOn,
+                    detectedToneHz = sample.frequencyHz,
+                )
+            } else {
+                it
+            }
         }
+        if (_state.value.listening) showOnMeter(sample.timestampMs, reception)
+    }
+
+    /** Publishes level and threshold for the meter, at most every [METER_INTERVAL_MS]. */
+    private fun showOnMeter(timestampMs: Long, reception: Reception) {
+        synchronized(lock) {
+            val shownAt = meterShownAtMs
+            if (shownAt != null && timestampMs - shownAt in 0 until METER_INTERVAL_MS) return
+            meterShownAtMs = timestampMs
+            val scale = meterScale(_state.value.source)
+            _meter.value = SignalMeter(scale.fraction(reception.level).toFloat(), scale.fraction(reception.threshold).toFloat())
+        }
+    }
+
+    private fun resetMeter() {
+        synchronized(lock) {
+            meterShownAtMs = null
+            _meter.value = SignalMeter()
+        }
+    }
+
+    private fun meterScale(source: ReceiveSource): LevelScale = when (source) {
+        // Tone amplitudes are tiny fractions of full scale; decibels spread them over the bar.
+        ReceiveSource.MICROPHONE -> MICROPHONE_SCALE
+        ReceiveSource.CAMERA -> LinearLevelScale
     }
 
     private fun newReceiver(source: ReceiveSource) = MorseReceiver(
@@ -96,4 +147,9 @@ class ReceiveViewModel(
             ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.15, minAbsoluteRange = 0.04)
         },
     )
+
+    private companion object {
+        const val METER_INTERVAL_MS = 30L
+        val MICROPHONE_SCALE = DecibelLevelScale(floorDb = -70.0)
+    }
 }

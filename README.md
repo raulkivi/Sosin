@@ -13,9 +13,10 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 | **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
 | **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
 | **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
-| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
+| **Signal meter** | While listening, a bar shows the signal level and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
+| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
 
-The receiver works out the sender's speed by itself, so both phones do not need the same speed setting. They do need the same tone frequency.
+The receiver works out the sender's speed and tone frequency by itself, so both phones do not need the same settings.
 
 Supported characters: A–Z, 0–9, `. , ? ' ! / ( ) & : ; = + - _ " $ @` and the Estonian
 letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`---.`), so it arrives as Ö.
@@ -28,7 +29,8 @@ letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`-
 
 Tips:
 
-- Sound: keep the phones within a metre or two and turn media volume up.
+- Sound: keep the phones within a metre or two and turn media volume up. *Play test tone* in Settings lets you hear how loud it is.
+- Watch the signal meter: the bar should jump past the line on every dot and dash and fall well below it in between.
 - Light: hold the receiving phone still, keep the light in the middle of the picture, and prefer
   a dim room and a slower speed (5–10 wpm). The camera's auto-exposure works against sudden
   brightness changes, so light is less reliable than sound.
@@ -58,8 +60,8 @@ Documentation lives in `docs/`:
 
 ## Status and known limits
 
-- Unit tests cover the Morse logic and both view models, including an end-to-end test that
-  synthesizes noisy audio and decodes it again. The hardware classes (flashlight, speaker,
+- Unit tests cover the Morse logic and the view models, including end-to-end tests that
+  synthesize noisy audio and decode it again. The hardware classes (flashlight, speaker,
   vibration, microphone, camera) are thin adapters and have **not yet been tried on a real phone**.
 - A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
   the sender's speed; the receiver then assumes its own speed setting.

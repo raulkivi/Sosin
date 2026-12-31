@@ -22,6 +22,9 @@ data class MorseSettings(
         const val DEFAULT_TONE_HZ = 800
         val TONE_HZ_RANGE = 400..1200
         const val TONE_HZ_STEP = 100
+
+        /** Every tone frequency that can be chosen; the microphone listens for all of them. */
+        val TONE_FREQUENCIES: List<Int> = (TONE_HZ_RANGE step TONE_HZ_STEP).toList()
     }
 }
 

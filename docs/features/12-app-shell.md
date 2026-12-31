@@ -18,8 +18,8 @@ runs on Android 14 or newer.
 | Responsibility | Code |
 |---|---|
 | Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
-| Tabs and mutual exclusion of sending and receiving | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L111), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L122) |
-| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L128) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L111) |
+| Tabs and mutual exclusion of sending and receiving | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L111), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L124) |
+| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L130) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L111) |
 | Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L96) |
 | Permissions, optional hardware, launcher entry | [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 | Supported Android versions, dependencies | [`app/build.gradle.kts`](../../app/build.gradle.kts) |

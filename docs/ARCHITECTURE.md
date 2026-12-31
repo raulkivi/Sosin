@@ -23,9 +23,12 @@ MorseTiming       unit lengths from wpm                                  ◄─ 
 SignalScheduler   Morse → on/off schedule    receive/ ReceiveViewModel ──► LevelSource
 EdgeDetector      levels → on/off signals                                ◄─ MicrophoneLevelSource
 SignalDecoder     on/off signals → Morse              LuminanceAnalyzer (camera frames → levels)
-MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview
+MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview, SignalMeterBar
 Goertzel          tone strength in PCM       settings/ MorseSettings, SettingsRepository, SettingsViewModel
 ToneSynthesizer   schedule → PCM             MainActivity  composition root
+ToneAnalyzer      PCM → level of the tone that carries the signal
+ToneFrequencyTracker  picks that tone among the supported frequencies
+LevelScale        level → position on the signal meter
 ```
 
 `app` depends on `core`; `core` depends on nothing.
@@ -39,14 +42,18 @@ ToneSynthesizer   schedule → PCM             MainActivity  composition root
 with hysteresis) → `Signal`s → `SignalDecoder` (estimates the unit length, drops glitches, classifies
 dots, dashes and gaps) → `MorseCodec.decode` → text.
 
-- Microphone level: Goertzel amplitude of the configured tone (800 Hz by default) over 10 ms blocks; timestamps come from the sample count.
+- Microphone level: Goertzel amplitude over 10 ms blocks of every supported tone frequency; `ToneFrequencyTracker` picks the one
+  that carries the signal, starting with the configured one (800 Hz by default). Timestamps come from the sample count.
 - Camera level: average luminance of the centre of each frame.
 
 Both sensors produce the same `LevelSample`, so everything after the sensor is shared.
 
+The detector's latest level and threshold travel with the decoded text (`Reception`) and are shown by the
+signal meter, scaled by a `LevelScale` (decibels for the microphone, linear for the camera).
+
 **Settings:** speed and tone frequency live in `MorseSettings`, stored through `SettingsRepository`
 (`SharedPreferencesSettingsRepository`). `SettingsViewModel` writes them; the other view models, the tone
-transmitter and the microphone source only read them.
+transmitter and the microphone source only read them. The test tone in Settings is played through a `MorseTransmitter`.
 
 ## SOLID
 
@@ -70,7 +77,9 @@ Developed test-first. Tests run on the JVM without a device (`./gradlew test`).
 | `SignalDecoderTest` | any speed, jitter, glitches, ambiguous messages |
 | `EdgeDetectorTest` | adaptive threshold, noise rejection, hysteresis |
 | `AudioTest` | tone detection and synthesis |
-| `MorseReceiverTest` | 30 fps camera-like sampling; noisy synthesized audio decoded end to end |
+| `ToneFrequencyTrackerTest`, `ToneAnalyzerTest` | choosing and keeping the tone frequency that carries the signal |
+| `LevelScaleTest` | meter scales |
+| `MorseReceiverTest` | 30 fps camera-like sampling; noisy synthesized audio decoded end to end, also at a frequency other than the configured one |
 | `SendViewModelTest`, `ReceiveViewModelTest`, `SettingsViewModelTest` | UI state and orchestration with fake transmitters, level sources and settings storage |
 
 Hardware adapters are deliberately thin and are verified manually on a device.

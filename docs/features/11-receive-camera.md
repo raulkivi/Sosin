@@ -18,9 +18,9 @@ The phone watches a flashing light with its back camera and decodes it.
 |---|---|
 | Frame → brightness level | [`LuminanceAnalyzer.analyze`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LuminanceAnalyzer.kt#L9) |
 | Camera binding, preview, release | [`CameraLevelPreview`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/CameraLevelPreview.kt#L23) |
-| Accepting camera levels only while listening on the camera | [`ReceiveViewModel.onCameraLevel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L74) |
-| Sensitivity for the camera | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L96) |
-| Where the preview is shown | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L59) |
+| Accepting camera levels only while listening on the camera | [`ReceiveViewModel.onCameraLevel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L91) |
+| Sensitivity for the camera | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L147) |
+| Where the preview is shown | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L60) |
 
 Decoding of the levels: [08 – Signal decoding](08-signal-decoding.md).
 
