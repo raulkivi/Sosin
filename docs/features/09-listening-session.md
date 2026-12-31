@@ -33,8 +33,8 @@ appear. Listening can be stopped and the received text cleared.
 | Sensor abstraction | [`LevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L12), [`LevelSample`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L9) |
 | Screen layout, permission request | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L60) |
 | Signal meter | [`SignalMeterBar`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SignalMeterBar.kt#L25), fed by [`ReceiveViewModel.meter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L54) |
-| Signal indicator, keep screen on | [`SignalIndicator`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L161), [`KeepScreenOn`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L174) |
-| Stopping when the app leaves the screen | [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L98) |
+| Signal indicator, keep screen on | [`SignalIndicator`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L188), [`KeepScreenOn`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L201) |
+| Stopping when the app leaves the screen | [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L71) |
 | Permissions | `CAMERA`, `RECORD_AUDIO` in [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L4) |
 
 ## Tests

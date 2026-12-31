@@ -17,7 +17,7 @@ The message is flashed with the phone's camera LED.
 | Responsibility | Code |
 |---|---|
 | Flash control and timing | [`TorchTransmitter.transmit`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L18) |
-| Registration for `Channel.TORCH` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
+| Registration for `Channel.TORCH` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 | Flash declared as optional hardware | [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L9) |
 
 ## Tests

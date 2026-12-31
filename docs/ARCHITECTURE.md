@@ -24,7 +24,7 @@ SignalScheduler   Morse → on/off schedule    receive/ ReceiveViewModel ──�
 EdgeDetector      levels → on/off signals                                ◄─ MicrophoneLevelSource
 SignalDecoder     on/off signals → Morse              LuminanceAnalyzer (camera frames → levels)
 MorseReceiver     the three above combined            ExposureLock (camera auto-exposure lock)
-LuminanceGrid     frame → cell brightness    ui/      SendScreen, ReceiveScreen, HistoryScreen, SettingsScreen, CameraLevelPreview, SignalMeterBar
+LuminanceGrid     frame → cell brightness    ui/      SosinApp (tabs, theme), Components, SendScreen, ReceiveScreen, HistoryScreen, SettingsScreen, CameraLevelPreview, SignalMeterBar
 BrightSpotTracker cells → level of the light
 Goertzel          tone strength in PCM       settings/ MorseSettings, SettingsRepository, SettingsViewModel
 ToneSynthesizer   schedule → PCM             history/ HistoryRepository, QuickMessageRepository ──► TextStorage

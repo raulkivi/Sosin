@@ -12,17 +12,19 @@ runs on Android 14 or newer.
 - Tapping a History entry puts its text into the message field and opens Send.
 - The gear icon in the top bar opens Settings ([13](13-settings.md)); the back arrow or the system back gesture returns. Opening Settings stops sending and listening.
 - Colours come from the system's dynamic colour scheme, in light or dark mode.
+- Layout follows Samsung's One UI: a large page title that shrinks on scrolling, content in rounded cards,
+  and each screen's main action fixed at the bottom within thumb reach. See [../ux/UX_REVIEW.md](../ux/UX_REVIEW.md).
 - The app runs on Android 14 (API 34) and newer and is installable on devices without flash, camera or microphone.
 
 ## Implementation
 
 | Responsibility | Code |
 |---|---|
-| Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
-| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L129), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L137), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L154) |
-| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L161) |
-| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L166) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L137) |
-| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L121) |
+| Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
+| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L83), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L113) |
+| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L120) |
+| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L125) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94) |
+| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L54) |
 | Permissions, optional hardware, launcher entry | [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 | Supported Android versions, dependencies | [`app/build.gradle.kts`](../../app/build.gradle.kts) |
 | Launcher icon | [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml) |

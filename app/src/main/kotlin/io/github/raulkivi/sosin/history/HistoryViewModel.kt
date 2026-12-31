@@ -7,7 +7,21 @@ class HistoryViewModel(private val repository: HistoryRepository) : ViewModel() 
     /** Newest first. */
     val entries: StateFlow<List<HistoryEntry>> = repository.entries
 
-    fun delete(id: Long) = repository.delete(id)
+    private var removed: List<HistoryEntry> = emptyList()
 
-    fun clear() = repository.clear()
+    fun delete(id: Long) {
+        removed = entries.value.filter { it.id == id }
+        repository.delete(id)
+    }
+
+    fun clear() {
+        removed = entries.value
+        repository.clear()
+    }
+
+    /** Brings back what the latest [delete] or [clear] removed; works once. */
+    fun undo() {
+        repository.restore(removed)
+        removed = emptyList()
+    }
 }

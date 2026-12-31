@@ -1,0 +1,180 @@
+package io.github.raulkivi.sosin
+
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.raulkivi.sosin.core.Alphabets
+import io.github.raulkivi.sosin.core.MorseCodec
+import io.github.raulkivi.sosin.history.Direction
+import io.github.raulkivi.sosin.history.HistoryViewModel
+import io.github.raulkivi.sosin.history.QuickMessagesViewModel
+import io.github.raulkivi.sosin.history.StoredHistoryRepository
+import io.github.raulkivi.sosin.history.StoredQuickMessageRepository
+import io.github.raulkivi.sosin.receive.LevelSource
+import io.github.raulkivi.sosin.receive.ReceiveViewModel
+import io.github.raulkivi.sosin.send.Channel
+import io.github.raulkivi.sosin.send.MorseTransmitter
+import io.github.raulkivi.sosin.send.SendViewModel
+import io.github.raulkivi.sosin.settings.SettingsViewModel
+import io.github.raulkivi.sosin.ui.SosinApp
+import io.github.raulkivi.sosin.ui.SosinTheme
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.emptyFlow
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Runs the whole user interface on the JVM with hardware replaced by fakes, checks the main paths through it
+ * and saves a picture of every screen to `app/build/outputs/roborazzi/`.
+ * The screen is the size of a Galaxy S24 (360 x 780 dp).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+class AppScreensTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val codec = MorseCodec(Alphabets.internationalWithEstonian)
+    private val settings = FakeSettingsRepository()
+    private val history = StoredHistoryRepository(FakeTextStorage(), FakeClock(now = 1_700_000_000_000))
+
+    /** A transmission that goes on until it is stopped. */
+    private val endless = MorseTransmitter { awaitCancellation() }
+
+    private fun showApp() {
+        val transmitters = Channel.entries.associateWith { endless }
+        val send = SendViewModel(codec, transmitters, settings.settings, history)
+        val receive = ReceiveViewModel(codec, LevelSource { emptyFlow() }, settings.settings, history)
+        val settingsViewModel = SettingsViewModel(settings, endless)
+        val historyViewModel = HistoryViewModel(history)
+        val quickMessages = QuickMessagesViewModel(StoredQuickMessageRepository(FakeTextStorage()))
+        compose.setContent {
+            SosinTheme { SosinApp(send, receive, settingsViewModel, historyViewModel, quickMessages) }
+        }
+    }
+
+    private fun picture(name: String) = compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+
+    @Test
+    fun `send is offered only when there is a message, and sending can be stopped`() {
+        showApp()
+        sendButton().assertExists()
+        compose.onNodeWithText("Stop sending").assertDoesNotExist()
+        picture("send-empty")
+
+        compose.onNodeWithContentDescription("Message").performTextInput("Tere")
+        compose.onNodeWithText("4 / 250").assertExists()
+        picture("send-message")
+
+        compose.onNodeWithText("Send with").assertExists()
+        sendButton().assertIsEnabled().performClick()
+        compose.onNodeWithText("Stop sending").assertExists()
+        picture("send-sending")
+
+        compose.onNodeWithText("Stop sending").performClick()
+        sendButton().assertIsEnabled()
+    }
+
+    @Test
+    fun `send is disabled without a message`() {
+        showApp()
+        sendButton().assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a quick message fills the message field and can be removed in edit mode`() {
+        showApp()
+        compose.onNodeWithText("SOS").performClick()
+        compose.onNodeWithText("3 / 250").assertExists()
+
+        compose.onNodeWithText("Edit").performClick()
+        picture("send-quick-messages-edit")
+        compose.onNodeWithContentDescription("Remove quick message HELP").performClick()
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithText("HELP").assertDoesNotExist()
+        compose.onNodeWithText("OK").assertExists()
+    }
+
+    @Test
+    fun `receive shows the result first and the listen action at the bottom`() {
+        showApp()
+        compose.onNodeWithText("Receive").performClick()
+        compose.onNodeWithText("Nothing received yet").assertExists()
+        compose.onNodeWithText("Listen").assertIsEnabled()
+        compose.onNodeWithText("Clear").assertIsNotEnabled()
+        picture("receive")
+    }
+
+    @Test
+    fun `an empty history says what will appear there`() {
+        showApp()
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText("No messages yet").assertExists()
+        picture("history-empty")
+    }
+
+    @Test
+    fun `a deleted history entry can be brought back with undo`() {
+        history.record(Direction.SENT, "SOS")
+        history.record(Direction.RECEIVED, "TERE TULEMAST")
+        showApp()
+        compose.onNodeWithText("History").performClick()
+        picture("history")
+
+        compose.onNodeWithContentDescription("Delete SOS").performClick()
+        compose.onNodeWithText("SOS").assertDoesNotExist()
+        compose.onNodeWithText("Message deleted").assertExists()
+        picture("history-undo")
+
+        compose.onNodeWithText("Undo").performClick()
+        compose.onNodeWithText("SOS").assertExists()
+    }
+
+    @Test
+    fun `settings show the current values and go back to the tabs`() {
+        showApp()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("10 words per minute").assertExists()
+        compose.onNodeWithText("800 Hz").assertExists()
+        picture("settings")
+
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.onNodeWithText("History").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun `dark mode`() {
+        history.record(Direction.SENT, "SOS")
+        showApp()
+        compose.onNodeWithContentDescription("Message").performTextInput("Tere")
+        picture("dark-send")
+        compose.onNodeWithText("History").performClick()
+        picture("dark-history")
+    }
+
+    @Test
+    @Config(qualifiers = "w780dp-h360dp-xxhdpi")
+    fun `a phone on its side keeps the content and the action visible`() {
+        showApp()
+        sendButton().assertExists()
+        picture("landscape-send")
+    }
+
+    /** The Send button, as opposed to the Send tab and the screen title. */
+    private fun sendButton() = compose.onNode(
+        androidx.compose.ui.test.hasText("Send") and androidx.compose.ui.test.hasClickAction() and
+            !androidx.compose.ui.test.isSelectable(),
+    )
+}
