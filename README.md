@@ -50,6 +50,8 @@ Requirements: JDK 17+ and the Android SDK (platform 35). Android Studio provides
 Every pull request is also built by GitHub Actions, which attaches the debug APK
 (`sosin-debug-apk`) to the workflow run.
 
+Pushing a version tag such as `v1.1` publishes a GitHub release with the APK; see [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Project layout
 
 - `core/` – pure Kotlin library with all Morse logic; no Android dependency, fully unit tested.
