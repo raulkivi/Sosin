@@ -23,7 +23,9 @@ MorseTiming       unit lengths from wpm                                  ◄─ 
 SignalScheduler   Morse → on/off schedule    receive/ ReceiveViewModel ──► LevelSource
 EdgeDetector      levels → on/off signals                                ◄─ MicrophoneLevelSource
 SignalDecoder     on/off signals → Morse              LuminanceAnalyzer (camera frames → levels)
-MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview
+MorseReceiver     the three above combined            ExposureLock (camera auto-exposure lock)
+LuminanceGrid     frame → cell brightness    ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview
+BrightSpotTracker cells → level of the light
 Goertzel          tone strength in PCM       settings/ MorseSettings, SettingsRepository, SettingsViewModel
 ToneSynthesizer   schedule → PCM             MainActivity  composition root
 ```
@@ -40,7 +42,8 @@ with hysteresis) → `Signal`s → `SignalDecoder` (estimates the unit length, d
 dots, dashes and gaps) → `MorseCodec.decode` → text.
 
 - Microphone level: Goertzel amplitude of the configured tone (800 Hz by default) over 10 ms blocks; timestamps come from the sample count.
-- Camera level: average luminance of the centre of each frame.
+- Camera level: each frame is divided into a grid (`LuminanceGrid`); `BrightSpotTracker` picks the cells that flash and reports
+  their brightness, with the camera's exposure locked (`ExposureLock`). Nothing is reported until a flashing light is found.
 
 Both sensors produce the same `LevelSample`, so everything after the sensor is shared.
 
@@ -70,6 +73,8 @@ Developed test-first. Tests run on the JVM without a device (`./gradlew test`).
 | `SignalDecoderTest` | any speed, jitter, glitches, ambiguous messages |
 | `EdgeDetectorTest` | adaptive threshold, noise rejection, hysteresis |
 | `AudioTest` | tone detection and synthesis |
+| `LuminanceGridTest`, `PicturePointTest` | frame → grid cells, small lights, strides; marker position on the preview |
+| `BrightSpotTrackerTest` | finding an off-centre flashing light, ignoring steady lights, end-to-end decode |
 | `MorseReceiverTest` | 30 fps camera-like sampling; noisy synthesized audio decoded end to end |
 | `SendViewModelTest`, `ReceiveViewModelTest`, `SettingsViewModelTest` | UI state and orchestration with fake transmitters, level sources and settings storage |
 
