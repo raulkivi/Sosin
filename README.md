@@ -1,7 +1,7 @@
 # Sosin
 
-Send and receive messages in Morse code with a Samsung Galaxy S24 or newer
-(any phone running Android 14+ works). No network, account or server is involved:
+Send and receive messages in Morse code with any phone running Android 14 or newer.
+No network, account or server is involved:
 one phone flashes, beeps or buzzes the message and the other one watches or listens.
 
 *Sosin* is Estonian for "whisper".

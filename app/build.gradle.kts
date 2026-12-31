@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.raulkivi.sosin"
-        minSdk = 34 // Android 14, the version the Galaxy S24 shipped with
+        minSdk = 34 // Android 14
         targetSdk = 35
         versionCode = 2
         versionName = "1.1"
