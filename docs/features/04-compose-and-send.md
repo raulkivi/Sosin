@@ -16,7 +16,7 @@ A transmission can be stopped at any time.
 - If a channel fails (for example no flashlight), the transmission ends and the reason is shown.
 - Leaving the Send tab or opening Settings stops the transmission ([12](12-app-shell.md)).
 - Starting a transmission saves the message to the history; quick messages and history entries fill the message field ([15](15-message-history.md)).
-- A message is at most 250 characters; longer input is cut and a hint is shown ([threat T-02](../security/THREAT_MODEL.md#findings)).
+- A message is at most 250 characters; longer input is cut and a hint is shown ([threat model](../security/THREAT_MODEL.md#controls-in-place)).
 
 ## Implementation
 
@@ -30,7 +30,7 @@ A transmission can be stopped at any time.
 | Message length limit | [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) |
 | Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L122) |
 | Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L67), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L261) |
-| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L40) |
+| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
 
 ## Tests
 

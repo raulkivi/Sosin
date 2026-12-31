@@ -4,18 +4,19 @@ Threat analysis of the Sosin Android app (Morse code over light and sound) as of
 features 01–16. Method: data-flow review of the source, manifest, build files and CI workflow,
 with threats enumerated per STRIDE category. Nothing here was tested on a physical device.
 
-**Result:** no critical findings; four high findings, all fixed in the change that added this
-document; six medium and four low findings remain open and are listed with a recommendation.
+**Result:** no findings are open. Six risks (three medium, three low) are accepted by the owner as part of what the
+app is. Findings that have been fixed are removed from this document; the defences they led to are listed under
+[Controls in place](#controls-in-place), and the full text is in the git history of this file.
 
 ## What is protected
 
 | Asset | Where it lives | Why it matters |
 |---|---|---|
-| Message history (sent and received text) and quick messages | App-private preferences file `messages` | Private conversation content |
+| Message history (sent and received text) and quick messages | App-private preferences file `messages`, encrypted with a key in the Android Keystore | Private conversation content |
 | Microphone audio and camera frames | In memory only, while listening | Sensor access is the app's most sensitive permission |
 | Availability of the app | — | An SOS tool that freezes or crashes is useless when needed |
 | Integrity of received text | Decoded live from the signal | The reader may act on it |
-| The distributed APK | GitHub Actions artifact | Users install what the pipeline builds |
+| The distributed APK | GitHub release and GitHub Actions artifact | Users install what the pipeline builds |
 
 ## System and trust boundaries
 
@@ -25,7 +26,7 @@ document; six medium and four low findings remain open and are listed with a rec
                                                                                  backup, USB debugging]
  user ──typing──► Send screen ─► torch / speaker / vibration ──► anyone nearby (broadcast, not secret)
 
- GitHub repository ─► GitHub Actions ─► debug APK ─► user's phone        [boundary 3: build pipeline]
+ GitHub repository ─► GitHub Actions ─► signed release APK ─► user's phone       [boundary 3: build pipeline]
 ```
 
 Facts that shape the analysis (checked in the code):
@@ -61,97 +62,39 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 | Medium | Needs physical access or an unusual precondition, or weakens a defence without direct harm |
 | Low | Inherent to the medium, cosmetic, or defence in depth |
 
-## Findings
+## Open findings
 
-| ID | STRIDE | Threat | Severity | Status |
-|---|---|---|---|---|
-| T-01 | Denial of service | Endless or long transmission exhausts memory and CPU of the receiver | High | **Fixed** |
-| T-02 | Denial of service | Very long message crashes the app when sent | High | **Fixed** |
-| T-03 | Information disclosure | Message history leaves the device through backup and device transfer | High | **Fixed** |
-| T-04 | Information disclosure | Microphone keeps listening after the app leaves the screen | High | **Fixed** |
-| T-05 | Information disclosure / Tampering | Distributed APK is a debuggable debug build | Medium | Open |
-| T-06 | Tampering | CI actions pinned by tag, workflow token not restricted, Gradle distribution checksum missing | Medium | Open |
-| T-07 | Tampering | Dependencies are not verified | Medium | Open |
-| T-08 | Spoofing | Received messages are not authenticated | Medium | Open (inherent) |
-| T-09 | Information disclosure | History is readable by anyone holding the unlocked phone and stored unencrypted | Medium | Open |
-| T-10 | Denial of service | Jamming: noise or a second light/tone prevents reception | Low | Open (inherent) |
-| T-11 | Information disclosure | Sent messages are observable by everyone nearby | Low | Open (inherent) |
-| T-12 | Information disclosure | Messages visible in the recent-apps thumbnail and screenshots | Low | Open |
-| T-13 | Denial of service | A transmission (torch, sound, vibration) continues after the app leaves the screen | Low | Open (by design) |
-| T-14 | Information disclosure | The phone's position is sent openly and kept in the history | Medium | Open (by design, mitigated) |
+None. Numbers are stable and never reused: T-01 to T-07 and T-12 were fixed and removed; the others are under
+[Accepted risks](#accepted-risks).
 
-### T-01 Receiver resource exhaustion — High, fixed
+## Accepted risks
 
-- **Threat:** every on/off signal of a listening session was kept forever, and the whole list was decoded again
-  for every sample (100 per second from the microphone). Anyone nearby could beep or flash continuously and make
-  the receiving phone slow down, freeze and finally run out of memory. No access to the phone is needed.
-- **Fix:** [`EdgeDetector`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L11) keeps at most
-  [`DEFAULT_MAX_SIGNALS`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L81) (2000, about 250 characters) completed signals and drops the
-  oldest. Memory and per-sample work are now bounded regardless of what is received.
-- **Test:** `EdgeDetectorTest` – `keeps only the most recent signals so an endless transmission cannot exhaust memory`.
-- **Residual:** in a session longer than about 250 characters the beginning of the text drops off.
+Reviewed by the owner and accepted; no change is planned. Revisit when the use of the app changes.
 
-### T-02 Oversized message — High, fixed
+| ID | STRIDE | Risk | Severity | Why it is accepted | What limits it |
+|---|---|---|---|---|---|
+| T-08 | Spoofing | Received messages are not authenticated: anyone nearby can send text that looks like it came from someone else | Medium | Morse over open air has no sender identity, and the app must stay compatible with any Morse sender | Treat received text as unverified. Agree on a code word outside the app if it matters. |
+| T-09 | Information disclosure | Anyone holding the unlocked phone can open the app and read the History tab | Medium | An app lock would add a step in an emergency tool | The phone's lock screen; the stored file itself is encrypted (see Controls in place); entries can be deleted. |
+| T-14 | Information disclosure | A message with the position tells everyone who can see or hear the signal where the sender is, and the position stays in the history of both phones | Medium | Sending the position is the purpose of the feature | The position is read only when the user taps "Add my location" (never in the background), is visible in the message before sending and can be deleted; the permission is asked at that moment; the history is encrypted and excluded from backup. |
+| T-10 | Denial of service | Jamming: noise or a second light or tone prevents reception | Low | Physical property of the channel | The signal meter and automatic tone detection help the user notice and avoid interference. |
+| T-11 | Information disclosure | Sent messages can be seen or heard, and decoded, by everyone nearby | Low | Purpose of the app | Said in the [README](../../README.md#privacy): do not send secrets. |
+| T-13 | Denial of service | A transmission (torch, sound, vibration) continues after the app leaves the screen | Low | A started SOS should keep going with the screen off or the phone in a pocket | It ends with the message or at Stop; it has no access to sensors or data. |
 
-- **Threat:** the message field had no length limit. The whole message is rendered to audio samples in memory
-  before playback (about 88 kB per second of signal), and it is re-encoded on every keystroke, so a pasted long
-  text made the app unresponsive and crashed it with an out-of-memory error on Send. Text can also arrive in the
-  field from a history entry, so the crash could be prepared by a received message.
-- **Fix:** [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L57) cuts the text at
-  [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) (250 characters, matching what a receiver keeps); the Send screen shows the limit.
-  Every path into the field (typing, quick message, history) goes through this function.
-- **Test:** `SendViewModelTest` – `a message longer than the limit is cut so it cannot exhaust memory when sent`.
-- **Residual:** 250 characters at the slowest speed (5 wpm) is about 10 minutes and roughly 50 MB of audio, and half
-  that at the default speed. Stream the audio instead of rendering it whole if longer messages are ever needed.
+## Controls in place
 
-### T-03 History in backups — High, fixed
-
-- **Threat:** `android:allowBackup="true"` without rules put the message history into Google cloud backup and
-  into device-to-device transfer, where it is outside the user's control and outside this app's protection.
-- **Fix:** [`data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml) excludes the
-  `messages` preferences file from both cloud backup and device transfer; it is referenced from
-  [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L19). Settings (speed, tone) are not sensitive and
-  are still backed up.
-- **Test:** none automated (manifest configuration); Android lint no longer reports `DataExtractionRules`.
-- **Residual:** history does not move to a new phone.
-
-### T-04 Listening in the background — High, fixed
-
-- **Threat:** listening was tied to the view model, not to the screen. After pressing Home or switching apps the
-  microphone recording kept running until the system intervened, which the user does not expect from a tool that
-  shows what it hears.
-- **Fix:** [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L74) stops listening whenever the app leaves the screen
-  (not on rotation). The camera was already bound to the screen's lifecycle. Stopping also saves the received
-  text to the history.
-- **Test:** none automated for the activity hook; `ReceiveViewModel.stop` itself is covered by `ReceiveViewModelTest`.
-
-### Open findings and recommendations
-
-| ID | Why it is not fixed now | Recommendation |
-|---|---|---|
-| T-05 | Needs a signing key that only the owner can create and keep | Add a release build type with a private signing key (kept in GitHub secrets), `isMinifyEnabled = true`, and publish that instead of the debug APK. A debug build is debuggable: with USB debugging enabled, app data can be read over USB. |
-| T-06 | Hardening, no known exploit path today | Pin actions to commit SHAs, add `permissions: contents: read` to [`build.yml`](../../.github/workflows/build.yml), add `distributionSha256Sum` to `gradle-wrapper.properties`. The release workflow ([`release.yml`](../../.github/workflows/release.yml)) runs only on version tags, has no permissions except `contents: write` in its one job, and passes the tag name to the shell through an environment variable; its actions are also pinned by tag. |
-| T-07 | Requires generating and maintaining verification metadata | Enable Gradle dependency verification (`gradle/verification-metadata.xml`) and automated dependency updates. |
-| T-08 | Morse over open air has no sender identity | Treat received text as unverified. If authenticity is needed, add a shared code word or a keyed checksum appended to messages. |
-| T-09 | Protected by the Android sandbox and the lock screen | Optional app lock (biometric prompt) for the History tab, or encrypt the file with a Keystore key. |
-| T-10 | Physical property of the channel | The signal meter and automatic tone detection already help the user notice and avoid interference. |
-| T-11 | Purpose of the app | Do not send secrets; say so in the user documentation. |
-| T-12 | Usability trade-off | Set `FLAG_SECURE` on the window if messages should not appear in screenshots or the app switcher. |
-| T-13 | A started SOS should keep going with the screen off | Revisit if unexpected sound or light in the pocket becomes a problem. |
-
-### T-14 Location — Medium, open by design
-
-- **Threat:** a message with the position tells everyone who can see or hear the signal where the sender is, and the
-  position stays in the history of both phones.
-- **Mitigations in place:** the position is read only when the user taps "Add my location" (never in the background,
-  no tracking), it is visible in the message before sending and can be deleted, the permission is asked at that
-  moment, and the history is excluded from backup and device transfer (T-03).
-- **Residual:** inherent to sending a position over an open channel. Do not send it where that matters.
-
-## Checked and found adequate
+Defences checked in the code. Removing or weakening one reopens a threat.
 
 | Area | Observation |
 |---|---|
+| Received signal volume | [`EdgeDetector`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L11) keeps at most [`DEFAULT_MAX_SIGNALS`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L81) (2000, about 250 characters) signals, so an endless transmission cannot exhaust memory or CPU. Tested in `EdgeDetectorTest`. |
+| Message length | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L57) cuts every message at [`MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) (250 characters) on every path into the field. Tested in `SendViewModelTest`. At the slowest speed that is still about 10 minutes and roughly 50 MB of audio rendered in memory; stream the audio if the limit is ever raised. |
+| Backup | [`data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml) excludes the `messages` file from cloud backup and device transfer; the encryption key is never in a backup either. No automated test. |
+| Stored messages | History and quick messages are stored encrypted: [`EncryptedTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/EncryptedTextStorage.kt#L18) with AES-GCM ([`AesGcmTextCipher`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/AesGcmTextCipher.kt#L12)) and a key that stays in the Android Keystore ([`KeystoreKey`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/KeystoreKey.kt#L13)). Text of an earlier version is encrypted on first read; a readable text is never written. Tested in `EncryptedTextStorageTest` and `AesGcmTextCipherTest`; the Keystore itself only on a device. |
+| Released APK | The release workflow publishes only a release build signed with the owner's key: not debuggable, code shrunk ([`app/build.gradle.kts`](../../app/build.gradle.kts#L22)). It stops before building when the key is missing ([`check-signing.sh`](../../scripts/check-signing.sh), tested by `test-check-signing.sh`). The key is only in the repository's secrets and with the owner; see [RELEASING.md](../RELEASING.md). |
+| Build pipeline | Workflow actions are pinned to commit SHAs, [`build.yml`](../../.github/workflows/build.yml) has read-only permissions, [`release.yml`](../../.github/workflows/release.yml) can write contents only in its one job and runs only on version tags, and the Gradle distribution is checked against `distributionSha256Sum` in [`gradle-wrapper.properties`](../../gradle/wrapper/gradle-wrapper.properties). Dependabot proposes updates of the pins. |
+| Dependencies | Every build plugin and library is checked against the SHA-256 in [`gradle/verification-metadata.xml`](../../gradle/verification-metadata.xml); a changed artifact fails the build. The checksums were recorded on first download, not checked against signatures. The Android runtime that Robolectric downloads for the screen tests is outside this check; it is used by tests only and is not part of the APK. |
+| Screen contents | [`MainActivity.onCreate`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L85) turns off the app's picture in the list of recent apps, so messages are not shown there. Tested in `MainActivityTest`. Screenshots stay possible on purpose: taking one is the user's own act. |
+| Sensors in the background | [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L80) stops listening when the app leaves the screen; the camera is bound to the screen's lifecycle. The activity hook has no automated test. |
 | Stored-data parsing | [`HistoryCodec`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryCodec.kt#L8) escapes tabs, line breaks and backslashes and skips unreadable lines; history is capped at 100 entries and quick messages at 12. |
 | Settings | Values read from storage are clamped to their ranges ([`MorseSettings.normalized`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L16)), so a corrupted file cannot cause a zero or extreme speed. |
 | Decoded text | Shown as plain text in Compose; there is no HTML, link or command interpretation, so a received message cannot inject anything. |
@@ -162,4 +105,6 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 
 Review and update this file when a change adds a permission, a new input (anything received or imported),
 stored data, a network connection, an exported component, or touches the build pipeline. Give new findings the
-next free `T-nn` number and keep fixed findings in the table with their status.
+next free `T-nn` number; never reuse a number. When a finding is fixed, remove it from the open findings and add
+the defence to [Controls in place](#controls-in-place). A risk the owner decides to live with goes under
+[Accepted risks](#accepted-risks) with the reason.

@@ -15,8 +15,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.raulkivi.sosin.core.Alphabets
 import io.github.raulkivi.sosin.core.MorseCodec
+import io.github.raulkivi.sosin.history.AesGcmTextCipher
+import io.github.raulkivi.sosin.history.EncryptedTextStorage
 import io.github.raulkivi.sosin.history.HistoryRepository
 import io.github.raulkivi.sosin.history.HistoryViewModel
+import io.github.raulkivi.sosin.history.KeystoreKey
 import io.github.raulkivi.sosin.history.QuickMessagesViewModel
 import io.github.raulkivi.sosin.history.SharedPreferencesTextStorage
 import io.github.raulkivi.sosin.history.StoredHistoryRepository
@@ -44,8 +47,11 @@ class MainActivity : ComponentActivity() {
         }
         val toneHz = { settingsRepository.settings.value.toneHz.toDouble() }
         val messages by lazy { applicationContext.getSharedPreferences("messages", Context.MODE_PRIVATE) }
+        // Messages are stored encrypted; the key stays in the Android Keystore.
+        val messageCipher by lazy { AesGcmTextCipher(KeystoreKey("messages")) }
+        val encrypted = { key: String -> EncryptedTextStorage(SharedPreferencesTextStorage(messages, key), messageCipher) }
         val historyRepository: HistoryRepository by lazy {
-            StoredHistoryRepository(SharedPreferencesTextStorage(messages, "history"), System::currentTimeMillis)
+            StoredHistoryRepository(encrypted("history"), System::currentTimeMillis)
         }
         initializer {
             SendViewModel(
@@ -65,7 +71,7 @@ class MainActivity : ComponentActivity() {
         initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings, historyRepository) }
         initializer { SettingsViewModel(settingsRepository, ToneTransmitter(toneHz)) }
         initializer { HistoryViewModel(historyRepository) }
-        initializer { QuickMessagesViewModel(StoredQuickMessageRepository(SharedPreferencesTextStorage(messages, "quick_messages"))) }
+        initializer { QuickMessagesViewModel(StoredQuickMessageRepository(encrypted("quick_messages"))) }
     }
 
     private val receiveViewModel: ReceiveViewModel by viewModels { viewModelFactory }
@@ -78,6 +84,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Messages are not shown when flipping through recent apps; taking a screenshot stays possible.
+        setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()
         setContent {
             SosinTheme {
