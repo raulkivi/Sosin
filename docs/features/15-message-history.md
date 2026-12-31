@@ -29,7 +29,7 @@ History:
 Quick messages:
 
 - The Send tab shows the quick messages as chips below the message field; a new installation has
-  SOS, OK, HELP and TERE.
+  OK, HELP and TERE. SOS is not among them because it has its own button ([04](04-compose-and-send.md)).
 - Tapping a chip replaces the message field with its text.
 - "Save message as quick message" adds the current message (trimmed) at the end. It is disabled when
   the message is blank, is already a quick message (ignoring case) or there are already 12.
@@ -51,16 +51,16 @@ Quick messages:
 | Ids, timestamps, newest first, limit of 100, replace, delete, clear | [`StoredHistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L15), [`record`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L24) |
 | Quick message list with presets until something is stored | [`StoredQuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L63) |
 | Persistence abstraction and its adapter (app preferences) | [`TextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L8), [`SharedPreferencesTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/SharedPreferencesTextStorage.kt#L7) |
-| Saving a sent message | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L102) |
+| Saving a sent message | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L103) |
 | Saving a received message once per session | [`ReceiveViewModel.saveToHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L158), [`startNewSession`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L165), called from [`stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L85), [`clear`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L98) and [`selectSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L70) |
 | History screen logic | [`HistoryViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt#L6) |
 | Quick message logic | [`QuickMessagesViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/QuickMessagesViewModel.kt#L6) |
-| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L56), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L101) |
-| Quick message chips and the save button | [`QuickMessageCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L160) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L67) |
-| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L86), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L126) in `SosinApp` |
+| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L55), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L100) |
+| Quick message chips and the save button | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L260) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L81) |
+| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L52), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L89) in `SosinApp` |
 | Encryption of the stored text (decorator around any `TextStorage`) | [`EncryptedTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/EncryptedTextStorage.kt#L18), [`TextCipher`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/EncryptedTextStorage.kt#L4) |
 | AES-GCM cipher and its key in the Android Keystore | [`AesGcmTextCipher`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/AesGcmTextCipher.kt#L12), [`KeystoreKey`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/KeystoreKey.kt#L13) |
-| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
+| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
 
 `SendViewModel` and `ReceiveViewModel` receive only a `MessageRecorder`; reading, deleting and
 clearing are available to `HistoryViewModel` alone. Everything except `SharedPreferencesTextStorage`

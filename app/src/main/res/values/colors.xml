@@ -1,3 +1,5 @@
 <resources>
-    <color name="ic_launcher_background">#12355B</color>
+    <!-- "Night", the background of the app and of its icon. -->
+    <color name="night">#0B0F14</color>
+    <color name="ic_launcher_background">@color/night</color>
 </resources>

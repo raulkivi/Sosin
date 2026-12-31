@@ -12,8 +12,8 @@ class StoredQuickMessageRepositoryTest {
     private fun repository() = StoredQuickMessageRepository(storage)
 
     @Test
-    fun `a new installation offers SOS and a few other presets`() {
-        assertEquals(listOf("SOS", "OK", "HELP", "TERE"), repository().messages.value)
+    fun `a new installation offers a few presets, and no SOS because that has its own button`() {
+        assertEquals(listOf("OK", "HELP", "TERE"), repository().messages.value)
         assertEquals(QuickMessages.DEFAULTS, repository().messages.value)
     }
 
@@ -27,15 +27,15 @@ class StoredQuickMessageRepositoryTest {
     fun `blank and already present messages are not added`() {
         val repository = repository()
         repository.add("   ")
-        repository.add("sos")
+        repository.add("ok")
         repository.add(" Tere ")
         assertEquals(QuickMessages.DEFAULTS, repository.messages.value)
     }
 
     @Test
     fun `a removed message stays removed after a restart, also a preset`() {
-        repository().remove("SOS")
-        assertEquals(listOf("OK", "HELP", "TERE"), repository().messages.value)
+        repository().remove("OK")
+        assertEquals(listOf("HELP", "TERE"), repository().messages.value)
     }
 
     @Test

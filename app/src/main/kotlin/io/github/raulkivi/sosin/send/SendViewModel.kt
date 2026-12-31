@@ -14,6 +14,7 @@ import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -102,13 +103,30 @@ class SendViewModel(
     fun send() {
         val current = _state.value
         if (!current.canSend) return
-        val signals = SignalScheduler(MorseTiming.fromWpm(settings.value.wpm)).schedule(current.morse)
-        val active = current.channels.mapNotNull(transmitters::get)
+        transmit(current.text, current.morse, current.channels, repeat = false)
+    }
+
+    /**
+     * Sends SOS at once, whatever is in the message field, and repeats it until [stop].
+     * With no channel chosen it goes out by flashlight and sound, so that it is never silent and dark.
+     */
+    fun sendSos() {
+        val current = _state.value
+        if (current.sending) return
+        transmit(SOS, codec.encode(SOS), current.channels.ifEmpty { SOS_FALLBACK_CHANNELS }, repeat = true)
+    }
+
+    private fun transmit(text: String, morse: String, channels: Set<Channel>, repeat: Boolean) {
+        val signals = SignalScheduler(MorseTiming.fromWpm(settings.value.wpm)).schedule(morse)
+        val active = channels.mapNotNull(transmitters::get)
         _state.update { it.copy(sending = true, error = null) }
-        history.record(Direction.SENT, current.text)
+        history.record(Direction.SENT, text)
         job = viewModelScope.launch {
             try {
-                coroutineScope { active.forEach { launch { it.transmit(signals) } } }
+                do {
+                    coroutineScope { active.forEach { launch { it.transmit(signals) } } }
+                    if (repeat) delay(SOS_PAUSE_MS)
+                } while (repeat)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -127,5 +145,11 @@ class SendViewModel(
     companion object {
         /** A first satellite fix can take a while; after this the user is told to try again. */
         const val LOCATION_TIMEOUT_MS = 30_000L
+
+        const val SOS = "SOS"
+
+        /** Silence and darkness between two rounds of SOS, so that a receiver can tell them apart. */
+        const val SOS_PAUSE_MS = 2_000L
+        private val SOS_FALLBACK_CHANNELS = setOf(Channel.TORCH, Channel.SOUND)
     }
 }

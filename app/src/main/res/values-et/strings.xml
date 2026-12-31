@@ -12,7 +12,7 @@
     <string name="open_map">Ava kaardil</string>
     <string name="open_map_of">Ava kaardil: %1$s</string>
     <string name="no_map_app">Telefonist ei leitud kaardirakendust.</string>
-    <string name="morse_code">Morsekood</string>
+    <string name="morse_marks_description">Morsekood: %1$s</string>
     <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Sõnum</string>
     <string name="send_message_placeholder">Kirjuta sõnum</string>
@@ -31,7 +31,7 @@
     <string name="send_error">Saatmine ebaõnnestus: %1$s</string>
     <string name="send_stop">Lõpeta saatmine</string>
     <string name="send_choose_channel">Vali vähemalt üks saatmisviis.</string>
-    <string name="send_action">Saada</string>
+    <string name="send_action">Saada sõnum</string>
     <string name="quick_title">Kiirsõnumid</string>
     <string name="quick_edit">Muuda</string>
     <string name="quick_done">Valmis</string>
@@ -60,7 +60,7 @@
     <string name="signal_on">Signaal</string>
     <string name="signal_waiting">Ootan</string>
     <string name="meter_description">Signaali taseme näidik</string>
-    <string name="meter_help">Riba: signaali tase. Joon: tase, millest alates loetakse heli või valgus signaaliks. Riba peaks iga punkti ja kriipsu ajal hüppama üle joone ning vahepeal langema selgelt selle alla.</string>
+    <string name="meter_help">Tulbad: signaali tase viimastel sekunditel. Joon: tase, millest alates loetakse heli või valgus signaaliks. Tulbad peaksid iga punkti ja kriipsu ajal tõusma üle joone ning vahepeal langema selgelt selle alla.</string>
     <string name="direction_sent">Saadetud</string>
     <string name="direction_received">Vastu võetud</string>
     <string name="history_entry_header">%1$s · %2$s</string>
@@ -87,6 +87,9 @@
     <string name="settings_test_description">Mängib tähte V (· · · –) ülal valitud kiiruse ja sagedusega, et saaksid kontrollida helitugevust ja toonikõrgust.</string>
     <string name="settings_test_error">Proovitooni ei õnnestunud mängida: %1$s</string>
     <string name="settings_reset">Taasta vaikeseaded</string>
+    <string name="sos_action">SOS</string>
+    <string name="sos_hint">Puuduta, et kohe saata. Kordub, kuni peatad.</string>
+    <string name="sos_description">Saada SOS kohe</string>
     <plurals name="history_clear_text">
         <item quantity="one">Salvestatud sõnum kustutatakse.</item>
         <item quantity="other">Kõik %1$d salvestatud sõnumit kustutatakse.</item>

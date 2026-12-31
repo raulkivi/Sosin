@@ -7,7 +7,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
@@ -15,9 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -47,6 +48,11 @@ import io.github.raulkivi.sosin.settings.MorseSettings
 private val sourceLabels = mapOf(
     ReceiveSource.MICROPHONE to R.string.source_microphone,
     ReceiveSource.CAMERA to R.string.source_camera,
+)
+
+private val sourceIcons = mapOf(
+    ReceiveSource.MICROPHONE to SosinIcons.Microphone,
+    ReceiveSource.CAMERA to SosinIcons.Camera,
 )
 
 private val ReceiveSource.permission
@@ -91,7 +97,7 @@ fun ReceiveScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SecondaryButton(stringResource(R.string.receive_clear), onClear, Modifier.weight(2f), enabled = state.morse.isNotEmpty())
                 if (state.listening) {
-                    PrimaryButton(stringResource(R.string.receive_stop), onStop, Modifier.weight(3f))
+                    StopButton(stringResource(R.string.receive_stop), onStop, Modifier.weight(3f))
                 } else {
                     PrimaryButton(stringResource(R.string.receive_listen), ::listen, Modifier.weight(3f))
                 }
@@ -99,17 +105,17 @@ fun ReceiveScreen(
         },
     ) {
         // The result comes first: it is what the screen is for.
-        SectionCard(title = stringResource(R.string.receive_result_title)) {
+        SectionCard(title = stringResource(R.string.receive_result_title), action = { if (state.listening) ListeningDot() }) {
             SelectionContainer {
                 Text(
                     state.text.ifEmpty { stringResource(if (state.listening) R.string.receive_listening else R.string.receive_nothing) },
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = if (state.text.isEmpty()) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall,
                     color = if (state.text.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     // A screen reader announces the text as it arrives.
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            MorseText(label = stringResource(R.string.morse_code), value = state.morse)
+            MorseMarks(state.morse)
             state.position?.let { OpenInMapChip(it) }
         }
 
@@ -145,31 +151,43 @@ fun ReceiveScreen(
             }
         }
 
-        SectionCard(title = stringResource(R.string.receive_with)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                ReceiveSource.entries.forEachIndexed { index, source ->
-                    SegmentedButton(
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                stringResource(R.string.receive_with),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { heading() },
+            )
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ReceiveSource.entries.forEach { source ->
+                    ChoiceTile(
+                        label = stringResource(sourceLabels.getValue(source)),
+                        icon = sourceIcons.getValue(source),
                         selected = state.source == source,
                         onClick = { onSelectSource(source) },
-                        shape = SegmentedButtonDefaults.itemShape(index, ReceiveSource.entries.size),
-                    ) { Text(stringResource(sourceLabels.getValue(source))) }
+                        role = Role.RadioButton,
+                        stacked = false,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
-            if (state.source == ReceiveSource.MICROPHONE) {
-                Text(
-                    toneDescription(state.detectedToneHz, settings.toneHz),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Text(
-                    stringResource(R.string.receive_camera_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                if (state.source == ReceiveSource.MICROPHONE) {
+                    toneDescription(state.detectedToneHz, settings.toneHz)
+                } else {
+                    stringResource(R.string.receive_camera_description)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
+}
+
+/** A lit dot next to the card title while the app is listening. */
+@Composable
+private fun ListeningDot() {
+    Box(Modifier.size(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
 }
 
 @Composable

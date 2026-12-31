@@ -16,7 +16,7 @@ The message is buzzed with the vibration motor, so it can be felt by hand.
 | Responsibility | Code |
 |---|---|
 | Waveform creation and cancelling | [`VibrationTransmitter.transmit`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L72) |
-| Registration for `Channel.VIBRATION` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
+| Registration for `Channel.VIBRATION` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
 | Permission | `VIBRATE` in [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L6) |
 
 ## Tests

@@ -2,7 +2,7 @@
 
 ## Summary
 
-A Settings screen, opened with the gear icon in the top bar, lets the user set the Morse signal
+A Settings screen, opened with the sliders button in the top bar, lets the user set the Morse signal
 speed and the tone frequency, and play a test tone. The values are remembered between app launches.
 
 ## Behaviour
@@ -38,9 +38,9 @@ speed and the tone frequency, and play a test tone. The values are remembered be
 | Screen layout | [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L31), [`IntSetting`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L97) |
 | Test tone ([16](16-calibration-signal-meter.md)) | [`SettingsViewModel.playTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L36), [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L75) |
 | Logarithmic slider scale for the tone | [`ToneScale`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L45) |
-| Gear icon, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L97), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L131) |
-| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
-| Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L102) |
+| Settings button, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L60), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94) |
+| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
+| Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L103) |
 | Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L112) |
 | Frequency used for beeps | [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39) |
 | Frequency used for listening | [`MicrophoneLevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L23) |

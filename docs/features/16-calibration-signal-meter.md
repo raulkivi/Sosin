@@ -2,7 +2,7 @@
 
 ## Summary
 
-While listening, a level bar shows how strong the signal is and where the on/off threshold lies.
+While listening, a row of level bars shows how strong the signal has been over the last two seconds and where the on/off threshold lies.
 The microphone finds the sender's tone frequency by itself, so the two phones no longer need the
 same frequency setting. Settings has a "Play test tone" button for checking volume and pitch.
 
@@ -10,18 +10,19 @@ same frequency setting. Settings has a "Play test tone" button for checking volu
 
 Signal meter (Receive tab, microphone and camera, only while listening):
 
-- The bar shows the latest measured level; a vertical line marks the on/off threshold. Both values
+- 32 bars show the level sampled every 60 ms, newest on the right; a dashed horizontal line marks the on/off threshold. Both values
   come from the detector that decodes the signal ([08](08-signal-decoding.md)), so the meter shows what the decoder sees.
 - The threshold is halfway between the lowest and highest level of the last 10 seconds. While no carrier
   is recognised, the line shows the level a signal has to exceed to be recognised: the larger of
-  *contrast ratio × lowest level* and *lowest level + minimum range*. Loud background noise therefore pushes the line to the right.
-- The bar is drawn in the accent colour while the level is above the line and in a muted colour while it is below.
-- Reading it: a bar that never reaches the line means the signal is too weak (move closer, raise the volume);
-  a line far to the right with the bar hovering just below it means the noise is too high.
+  *contrast ratio × lowest level* and *lowest level + minimum range*. Loud background noise therefore pushes the line up.
+- A bar is amber when its level was above the line at that moment and grey when it was below, so dots and dashes
+  show up as short and long amber groups.
+- Reading it: bars that never reach the line mean the signal is too weak (move closer, raise the volume);
+  a high line with the bars hovering just below it means the noise is too high.
 - Microphone levels are shown on a decibel scale from −70 dB (empty) to 0 dB = full scale (full),
   because tone amplitudes are small fractions of full scale. Camera brightness is shown linearly, 0–1.
 - The meter is refreshed at most every 30 ms (of sample time) and is emptied by Stop, Clear and switching the source.
-- Updating the meter redraws the bar only; the rest of the Receive screen is not recomposed.
+- Updating the meter redraws the bars only; the rest of the Receive screen is not recomposed.
 
 Automatic tone frequency (microphone only):
 
@@ -57,18 +58,19 @@ Test tone (Settings):
 | Meter state, kept apart from the screen state | [`SignalMeter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L42), [`ReceiveViewModel.meter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L59) |
 | Publishing at most every 30 ms, emptying | [`ReceiveViewModel.showOnMeter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L134), [`resetMeter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L144), [`METER_INTERVAL_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L181) |
 | Scale per source | [`ReceiveViewModel.meterScale`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L151), [`MICROPHONE_SCALE`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L182) |
-| Drawing the bar and the threshold line | [`SignalMeterBar`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SignalMeterBar.kt#L27), placed by [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L59) |
-| Handing the meter to the screen without recomposing it | [`signalMeter` in `SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L110) |
+| Keeping the recent levels | [`LevelHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelHistory.kt#L7) |
+| Drawing the bars and the threshold line | [`SignalMeterBar`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SignalMeterBar.kt#L38), placed by [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L65) |
+| Handing the meter to the screen without recomposing it | [`signalMeter` in `SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L73) |
 | Choosing the frequency that carries the signal (lock, hold, delay) | [`ToneFrequencyTracker`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L18): [`accept`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L49), [`track`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L59), [`outstanding`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L83) |
 | Measuring all frequencies of a block | [`ToneAnalyzer.analyze`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L28), result [`ToneLevel`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L4) |
 | Supported frequencies | [`MorseSettings.TONE_FREQUENCIES`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L36) |
 | Using the analyzer on microphone audio | [`MicrophoneLevelSource.levels`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L30) |
 | Frequency carried with each sample | [`LevelSample.frequencyHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L9) |
 | Frequency in the screen state | [`ReceiveUiState.detectedToneHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L35), set in [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L112) |
-| Frequency text on the Receive tab | [`toneDescription`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L176) |
+| Frequency text on the Receive tab | [`toneDescription`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L194) |
 | Test tone logic and state | [`SettingsViewModel.playTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L36), [`stopTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L53), [`TestToneUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L16), pattern [`TEST_PATTERN`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L63) |
 | Test tone button, stopping when the screen is left | [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L75), [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L31) |
-| Giving the settings screen a tone transmitter | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L43) |
+| Giving the settings screen a tone transmitter | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
 
 `SettingsViewModel` depends on the [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) abstraction, not on
 [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39); the frequency is read by the transmitter itself when it starts.
@@ -90,6 +92,7 @@ Test tone (Settings):
   emptying, detected frequency shown and cleared, none for the camera.
 - [`SettingsViewModelTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/SettingsViewModelTest.kt) – supported frequencies; the test tone pattern and speed, playing flag,
   no double start, stop, replay, failure reporting – with a fake transmitter.
+- [`LevelHistoryTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/LevelHistoryTest.kt) – order, capacity, scale and signal flag of the recent levels.
 - `SignalMeterBar`, the Settings button and `MicrophoneLevelSource` are thin and are verified on a device.
 
 ## Changing this feature

@@ -307,4 +307,73 @@ class SendViewModelTest {
         vm.onTextChange(text)
         assertEquals(text, vm.state.value.text)
     }
+
+    @Test
+    fun `sos is sent at once on the chosen channels, also with an empty message`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.sendSos()
+        runCurrent()
+        assertTrue(vm.state.value.sending)
+        assertEquals(1, torch.transmissions.size)
+        assertEquals(1, sound.transmissions.size)
+        assertEquals(0, vibration.transmissions.size)
+        assertEquals("", vm.state.value.text)
+        vm.stop()
+    }
+
+    @Test
+    fun `sos repeats with a pause until it is stopped`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.sendSos()
+        runCurrent()
+        val round = torch.transmissions.first().sumOf { it.durationMs }
+        advanceTimeBy(round + 1)
+        assertEquals("the next round waits for the pause", 1, torch.transmissions.size)
+        advanceTimeBy(3 * (round + SendViewModel.SOS_PAUSE_MS))
+        assertTrue(torch.transmissions.size >= 3)
+        assertEquals(torch.transmissions.first(), torch.transmissions.last())
+        assertTrue(vm.state.value.sending)
+
+        vm.stop()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.sending)
+        val sent = torch.transmissions.size
+        advanceTimeBy(60_000)
+        assertEquals("nothing more is sent after stop", sent, torch.transmissions.size)
+    }
+
+    @Test
+    fun `sos is saved in the history once, however often it repeats`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.sendSos()
+        advanceTimeBy(60_000)
+        vm.stop()
+        advanceUntilIdle()
+        assertEquals(listOf("SOS"), history.texts(Direction.SENT))
+    }
+
+    @Test
+    fun `sos without a chosen channel goes out by flashlight and sound`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.toggleChannel(Channel.TORCH)
+        vm.toggleChannel(Channel.SOUND)
+        vm.sendSos()
+        runCurrent()
+        assertEquals(1, torch.transmissions.size)
+        assertEquals(1, sound.transmissions.size)
+        vm.stop()
+    }
+
+    @Test
+    fun `sos leaves the written message as it is and does not start during a transmission`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onTextChange("tere")
+        vm.send()
+        runCurrent()
+        vm.sendSos()
+        runCurrent()
+        assertEquals(1, torch.transmissions.size)
+        assertEquals("tere", vm.state.value.text)
+        vm.stop()
+    }
 }

@@ -1,21 +1,23 @@
 package io.github.raulkivi.sosin.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.materialPath
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -27,8 +29,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
@@ -41,9 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.raulkivi.sosin.history.HistoryViewModel
 import io.github.raulkivi.sosin.history.QuickMessagesViewModel
@@ -52,45 +49,11 @@ import io.github.raulkivi.sosin.send.SendViewModel
 import io.github.raulkivi.sosin.settings.SettingsViewModel
 import kotlinx.coroutines.launch
 
-/** The colours follow the phone's own palette (wallpaper colours) and its light or dark mode. */
-@Composable
-fun SosinTheme(content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context),
-        content = content,
-    )
-}
-
-/** An arrow into a tray: something arriving. */
-private val ReceiveIcon: ImageVector = materialIcon(name = "Receive") {
-    materialPath {
-        moveTo(19f, 9f)
-        horizontalLineToRelative(-4f)
-        verticalLineTo(3f)
-        horizontalLineTo(9f)
-        verticalLineToRelative(6f)
-        horizontalLineTo(5f)
-        lineToRelative(7f, 7f)
-        lineToRelative(7f, -7f)
-        close()
-        moveTo(5f, 18f)
-        verticalLineToRelative(2f)
-        horizontalLineToRelative(14f)
-        verticalLineToRelative(-2f)
-        horizontalLineTo(5f)
-        close()
-    }
-}
-
 private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
-    SEND(R.string.tab_send, Icons.AutoMirrored.Filled.Send),
-    RECEIVE(R.string.tab_receive, ReceiveIcon),
-    HISTORY(R.string.tab_history, Icons.AutoMirrored.Filled.List),
+    SEND(R.string.tab_send, SosinIcons.Flash),
+    RECEIVE(R.string.tab_receive, SosinIcons.Waves),
+    HISTORY(R.string.tab_history, SosinIcons.Clock),
 }
-
-/** Below this height (a phone on its side) the large title would leave too little room for content. */
-private const val LARGE_TITLE_MIN_HEIGHT_DP = 480
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -147,10 +110,14 @@ fun SosinApp(
     BackHandler(enabled = showSettings) { showSettings = false }
 
     val background = screenBackground()
-    val largeTitle = LocalConfiguration.current.screenHeightDp >= LARGE_TITLE_MIN_HEIGHT_DP
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val barColors = TopAppBarDefaults.largeTopAppBarColors(containerColor = background, scrolledContainerColor = background)
-    val title: @Composable () -> Unit = { Text(stringResource(if (showSettings) R.string.settings_title else tab.label)) }
+    val barColors = TopAppBarDefaults.topAppBarColors(containerColor = background, scrolledContainerColor = background)
+    val title: @Composable () -> Unit = {
+        Text(
+            stringResource(if (showSettings) R.string.settings_title else tab.label),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
     val navigationIcon: @Composable () -> Unit = {
         if (showSettings) {
             IconButton(onClick = { showSettings = false }) {
@@ -160,39 +127,42 @@ fun SosinApp(
     }
     val actions: @Composable () -> Unit = {
         if (!showSettings) {
-            IconButton(onClick = ::openSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
+            OutlinedIconButton(
+                onClick = ::openSettings,
+                shape = RoundedCornerShape(12.dp),
+                border = cardBorder(),
+                colors = IconButtonDefaults.outlinedIconButtonColors(containerColor = cardColor()),
+                modifier = Modifier.padding(end = 8.dp),
+            ) {
+                Icon(SosinIcons.Sliders, contentDescription = stringResource(R.string.settings_title))
             }
         }
     }
 
     Scaffold(
-        modifier = if (largeTitle) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
         containerColor = background,
-        topBar = {
-            // The large title pushes the content down towards the thumb and shrinks when the content is scrolled.
-            if (largeTitle) {
-                LargeTopAppBar(
-                    title = title,
-                    navigationIcon = navigationIcon,
-                    actions = { actions() },
-                    scrollBehavior = scrollBehavior,
-                    colors = barColors,
-                )
-            } else {
-                TopAppBar(title = title, navigationIcon = navigationIcon, actions = { actions() }, colors = barColors)
-            }
-        },
+        // A compact title keeps the whole screen, down to the choice of channels, in view without scrolling.
+        topBar = { TopAppBar(title = title, navigationIcon = navigationIcon, actions = { actions() }, colors = barColors) },
         bottomBar = {
             if (!showSettings) {
-                NavigationBar {
-                    Tab.entries.forEach {
-                        NavigationBarItem(
-                            selected = tab == it,
-                            onClick = { select(it) },
-                            icon = { Icon(it.icon, contentDescription = null) },
-                            label = { Text(stringResource(it.label)) },
-                        )
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(containerColor = background) {
+                        Tab.entries.forEach {
+                            NavigationBarItem(
+                                selected = tab == it,
+                                onClick = { select(it) },
+                                icon = { Icon(it.icon, contentDescription = null) },
+                                label = { Text(stringResource(it.label)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -218,6 +188,7 @@ fun SosinApp(
                 onTextChange = sendViewModel::onTextChange,
                 onToggleChannel = sendViewModel::toggleChannel,
                 onSend = sendViewModel::send,
+                onSendSos = sendViewModel::sendSos,
                 onStop = sendViewModel::stop,
                 onAddLocation = sendViewModel::addLocation,
                 quickMessages = quickMessages,
