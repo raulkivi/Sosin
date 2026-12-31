@@ -1,0 +1,53 @@
+name: Release
+
+# Publishes a GitHub release with the APK when a version tag such as v1.0 is pushed.
+on:
+  push:
+    tags: ['v*']
+
+# Nothing by default; the job below asks only for what publishing a release needs.
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the app version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          scripts/test-release-version.sh
+          echo "version=$(scripts/release-version.sh "$TAG")" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      # The screen tests download an Android runtime (about 150 MB) once; keep it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-14
+      - name: Unit tests
+        run: ./gradlew test
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apk="sosin-$VERSION-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          # A debug build is for testing, so the release is marked as a pre-release.
+          gh release create "$TAG" "$apk" "$apk.sha256" \
+            --title "Sosin $VERSION" \
+            --generate-notes \
+            --prerelease \
+            --verify-tag

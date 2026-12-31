@@ -130,7 +130,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 | ID | Why it is not fixed now | Recommendation |
 |---|---|---|
 | T-05 | Needs a signing key that only the owner can create and keep | Add a release build type with a private signing key (kept in GitHub secrets), `isMinifyEnabled = true`, and publish that instead of the debug APK. A debug build is debuggable: with USB debugging enabled, app data can be read over USB. |
-| T-06 | Hardening, no known exploit path today | Pin actions to commit SHAs, add `permissions: contents: read` to [`build.yml`](../../.github/workflows/build.yml), add `distributionSha256Sum` to `gradle-wrapper.properties`. |
+| T-06 | Hardening, no known exploit path today | Pin actions to commit SHAs, add `permissions: contents: read` to [`build.yml`](../../.github/workflows/build.yml), add `distributionSha256Sum` to `gradle-wrapper.properties`. The release workflow ([`release.yml`](../../.github/workflows/release.yml)) runs only on version tags, has no permissions except `contents: write` in its one job, and passes the tag name to the shell through an environment variable; its actions are also pinned by tag. |
 | T-07 | Requires generating and maintaining verification metadata | Enable Gradle dependency verification (`gradle/verification-metadata.xml`) and automated dependency updates. |
 | T-08 | Morse over open air has no sender identity | Treat received text as unverified. If authenticity is needed, add a shared code word or a keyed checksum appended to messages. |
 | T-09 | Protected by the Android sandbox and the lock screen | Optional app lock (biometric prompt) for the History tab, or encrypt the file with a Keystore key. |
