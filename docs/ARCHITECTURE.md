@@ -1,5 +1,7 @@
 # Architecture
 
+Per-feature documentation with code references: [features/README.md](features/README.md).
+
 ## Decisions
 
 | Question | Decision |

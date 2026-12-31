@@ -50,7 +50,10 @@ Every pull request is also built by GitHub Actions, which attaches the debug APK
 - `core/` – pure Kotlin library with all Morse logic; no Android dependency, fully unit tested.
 - `app/` – the Android app (Jetpack Compose), a thin shell around `core`.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+Documentation lives in `docs/`:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
+- [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
 
 ## Status and known limits
 
