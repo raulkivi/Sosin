@@ -23,9 +23,11 @@ MorseTiming       unit lengths from wpm                                  ◄─ 
 SignalScheduler   Morse → on/off schedule    receive/ ReceiveViewModel ──► LevelSource
 EdgeDetector      levels → on/off signals                                ◄─ MicrophoneLevelSource
 SignalDecoder     on/off signals → Morse              LuminanceAnalyzer (camera frames → levels)
-MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview
+MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, HistoryScreen, SettingsScreen, CameraLevelPreview
 Goertzel          tone strength in PCM       settings/ MorseSettings, SettingsRepository, SettingsViewModel
-ToneSynthesizer   schedule → PCM             MainActivity  composition root
+ToneSynthesizer   schedule → PCM             history/ HistoryRepository, QuickMessageRepository ──► TextStorage
+                                                      HistoryCodec, HistoryViewModel, QuickMessagesViewModel
+                                             MainActivity  composition root
 ```
 
 `app` depends on `core`; `core` depends on nothing.
@@ -48,6 +50,12 @@ Both sensors produce the same `LevelSample`, so everything after the sensor is s
 (`SharedPreferencesSettingsRepository`). `SettingsViewModel` writes them; the other view models, the tone
 transmitter and the microphone source only read them.
 
+**History:** `SendViewModel` (when a transmission starts) and `ReceiveViewModel` (when a listening
+session is stopped, cleared or its source switched) save messages through `MessageRecorder`.
+`StoredHistoryRepository` stamps them with a `WallClock`, keeps the latest 100 and writes them with
+`HistoryCodec` to a `TextStorage` (`SharedPreferencesTextStorage`). `HistoryViewModel` lists, deletes
+and clears; `QuickMessagesViewModel` manages the one-tap presets of the Send screen the same way.
+
 ## SOLID
 
 - **Single responsibility** – each class in the table above does one step of the pipeline.
@@ -55,8 +63,9 @@ transmitter and the microphone source only read them.
   output channel is a new `MorseTransmitter` registered in `MainActivity`; nothing existing changes.
 - **Liskov** – all transmitters honour the same contract: play the schedule, return when finished,
   stop and clean up on cancellation. The view model treats them identically.
-- **Interface segregation** – `MorseTransmitter` and `LevelSource` are single-method interfaces.
-- **Dependency inversion** – view models depend on `MorseCodec`, `MorseTransmitter` and `LevelSource`,
+- **Interface segregation** – `MorseTransmitter` and `LevelSource` are single-method interfaces; the
+  sending and receiving view models see the history only as a `MessageRecorder`.
+- **Dependency inversion** – view models depend on `MorseCodec`, `MorseTransmitter`, `LevelSource` and the repository interfaces,
   never on Android hardware classes. `MainActivity` is the only place that wires concrete classes.
 
 ## Testing
@@ -71,6 +80,7 @@ Developed test-first. Tests run on the JVM without a device (`./gradlew test`).
 | `EdgeDetectorTest` | adaptive threshold, noise rejection, hysteresis |
 | `AudioTest` | tone detection and synthesis |
 | `MorseReceiverTest` | 30 fps camera-like sampling; noisy synthesized audio decoded end to end |
-| `SendViewModelTest`, `ReceiveViewModelTest`, `SettingsViewModelTest` | UI state and orchestration with fake transmitters, level sources and settings storage |
+| `SendViewModelTest`, `ReceiveViewModelTest`, `SettingsViewModelTest` | UI state and orchestration with fake transmitters, level sources, settings storage and history |
+| `HistoryCodecTest`, `StoredHistoryRepositoryTest`, `StoredQuickMessageRepositoryTest`, `HistoryViewModelTest` | stored format, history rules with a fake clock and in-memory storage, quick messages |
 
 Hardware adapters are deliberately thin and are verified manually on a device.

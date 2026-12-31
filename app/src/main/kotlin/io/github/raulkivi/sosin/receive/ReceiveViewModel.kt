@@ -6,6 +6,8 @@ import io.github.raulkivi.sosin.core.EdgeDetector
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseReceiver
 import io.github.raulkivi.sosin.core.MorseTiming
+import io.github.raulkivi.sosin.history.Direction
+import io.github.raulkivi.sosin.history.MessageRecorder
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,7 @@ class ReceiveViewModel(
     private val codec: MorseCodec,
     private val microphone: LevelSource,
     private val settings: StateFlow<MorseSettings>,
+    private val history: MessageRecorder,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReceiveUiState())
     val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
@@ -41,9 +44,14 @@ class ReceiveViewModel(
     private var receiver = newReceiver(ReceiveSource.MICROPHONE)
     private var job: Job? = null
 
+    /** The text of the current session that is already in the history, and its entry. */
+    private var savedText = ""
+    private var savedEntryId: Long? = null
+
     fun selectSource(source: ReceiveSource) {
         if (source == _state.value.source) return
         stop()
+        startNewSession()
         synchronized(lock) { receiver = newReceiver(source) }
         _state.value = ReceiveUiState(source = source)
     }
@@ -63,9 +71,12 @@ class ReceiveViewModel(
         job?.cancel()
         job = null
         _state.update { it.copy(listening = false, signalOn = false) }
+        saveToHistory()
     }
 
     fun clear() {
+        saveToHistory()
+        startNewSession()
         synchronized(lock) { receiver.reset() }
         _state.update { it.copy(morse = "", text = "", signalOn = false) }
     }
@@ -85,6 +96,19 @@ class ReceiveViewModel(
         _state.update {
             if (it.listening) it.copy(morse = reception.morse, text = reception.text, signalOn = reception.signalOn) else it
         }
+    }
+
+    /** Saves the received text once; if the session continued, its earlier entry is replaced. */
+    private fun saveToHistory() {
+        val text = _state.value.text.trim()
+        if (text.isEmpty() || text == savedText) return
+        savedEntryId = history.record(Direction.RECEIVED, text, replaces = savedEntryId)
+        savedText = text
+    }
+
+    private fun startNewSession() {
+        savedText = ""
+        savedEntryId = null
     }
 
     private fun newReceiver(source: ReceiveSource) = MorseReceiver(

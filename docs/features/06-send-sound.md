@@ -19,9 +19,9 @@ The message is played as beeps through the speaker, at the tone frequency chosen
 | Sample rate and fallback tone frequency | [`MorseAudio`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Audio.kt#L9) |
 | Schedule → PCM samples | [`ToneSynthesizer.synthesize`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Audio.kt#L39) |
 | Tone frequency setting, default and range | [`MorseSettings.toneHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L10) |
-| Passing the setting to the transmitter | [`toneHz` in `MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L62) |
+| Passing the setting to the transmitter | [`toneHz` in `MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L69) |
 | Playback | [`ToneTransmitter.transmit`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L40) |
-| Registration for `Channel.SOUND` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
+| Registration for `Channel.SOUND` | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
 
 ## Tests
 

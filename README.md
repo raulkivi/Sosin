@@ -13,6 +13,8 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 | **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
 | **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
 | **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
+| **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
+| **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
 | **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
 
 The receiver works out the sender's speed by itself, so both phones do not need the same speed setting. They do need the same tone frequency.
@@ -24,7 +26,7 @@ letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`-
 
 1. **Phone A – Receive tab:** pick *Microphone* or *Camera*, tap **Listen** and grant the permission.
 2. **Phone B – Send tab:** type the message, choose the channels, tap **Send**.
-3. Phone A shows the dots and dashes and the decoded text. **Clear** starts over.
+3. Phone A shows the dots and dashes and the decoded text. **Clear** starts over. **Stop** or **Clear** saves the text to the History tab.
 
 Tips:
 
@@ -58,9 +60,9 @@ Documentation lives in `docs/`:
 
 ## Status and known limits
 
-- Unit tests cover the Morse logic and both view models, including an end-to-end test that
+- Unit tests cover the Morse logic, the view models and the message history, including an end-to-end test that
   synthesizes noisy audio and decodes it again. The hardware classes (flashlight, speaker,
-  vibration, microphone, camera) are thin adapters and have **not yet been tried on a real phone**.
+  vibration, microphone, camera) and the preferences storage are thin adapters and have **not yet been tried on a real phone**.
 - A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
   the sender's speed; the receiver then assumes its own speed setting.
 - Text input only; there is no on-screen telegraph key.

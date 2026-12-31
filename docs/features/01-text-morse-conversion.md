@@ -22,7 +22,7 @@ Every other feature builds on this.
 | Morse → text | [`MorseCodec.decode`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseCodec.kt#L21) |
 | Separators and the unknown marker | [`LETTER_SEPARATOR`, `WORD_SEPARATOR`, `UNKNOWN`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseCodec.kt#L30) |
 | Character table lookup (injected) | [`MorseAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L4) – see [02 – Alphabets](02-alphabets.md) |
-| Live preview while typing | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L38) |
+| Live preview while typing | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) |
 
 ## Tests
 
