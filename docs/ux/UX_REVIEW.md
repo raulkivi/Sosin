@@ -1,7 +1,12 @@
 # UX and UI review
 
-Review of the Sosin user interface against Android best practice and Samsung's One UI layout principles,
-the "Signal" design that followed from it, the improvements made, and what is still open.
+Review of the Sosin user interface against Android best practice and Samsung's One UI layout principles:
+the "Signal" design, how the interface meets the principles today, and what is still open.
+Items that have been resolved are removed from this document; what they led to is described under
+[How the interface meets the principles](#how-the-interface-meets-the-principles).
+
+**Result:** three items are open, all low: checking on a real phone (O-02), a half-folded layout (O-08)
+and a repeated list on wide windows (O-09).
 
 **How it was checked:** by reading every screen's code and by rendering the real interface on the JVM
 at the size of a Galaxy S24 (360 × 780 dp), in light and dark mode, upright and on its side, and at 900 × 800 dp
@@ -28,8 +33,6 @@ Sending SOS, editing quick messages, a message with a position, and undo after a
 
 ## The "Signal" design
 
-Chosen from three proposals (Signal, Conversation, System refined) after a review of the design and icons.
-
 | Part | Decision | Why |
 |---|---|---|
 | Colours, dark mode | Background `#0B0F14`, cards `#161D27`, text `#F2F5F8`, amber `#FFB020` for signals and main actions, red `#FF5A3C` for SOS only | The app is used mostly at night, where a bright screen blinds. Red is kept for one thing so that it is found at once. |
@@ -42,15 +45,15 @@ Chosen from three proposals (Signal, Conversation, System refined) after a revie
 | Morse | Dots and bars instead of typed characters | Readable at a glance; the written code stays available to screen readers. |
 | Choices | Tiles with an icon; chosen ones are amber and carry a tick | Large targets; the choice does not depend on colour alone. |
 | Signal meter | Bar history of the last two seconds | Shows the rhythm of dots and dashes, not just the current level. |
-| Icons | Own line icons: flash (Send), waves (Receive), clock (History), sliders (Settings) | The paper plane and the download arrow suggested internet messaging and file download. |
-| Launcher icon | A lamp radiating three dots, three dashes and three dots | Says light, signal and SOS; the old icon read as a typing indicator. |
+| Icons | Own line icons: flash (Send), waves (Receive), clock (History), sliders (Settings) | They show what the tabs do: light out, signal in, the past. Nothing suggests internet messaging. |
+| Launcher icon | A lamp radiating three dots, three dashes and three dots | Says light, signal and SOS. |
 
 ## Principles used
 
 | Source | Principle |
 |---|---|
 | One UI | **Viewing area above, interaction area below.** Tall screens are split: information at the top, controls in the lower part where a thumb reaches. |
-| One UI | **Rounded cards** that group related content on a near-black background. |
+| One UI | **Rounded cards** that group related content on a plain background. |
 | One UI | **Bottom tabs** for the app's top-level sections, with clear icons and labels. |
 | Android | **Follow the system** where it helps: themed icons, back gesture, language, font size. |
 | Night and day | A dark, high-contrast look for the night and a light one for daylight; one accent colour; one alarm colour. |
@@ -58,52 +61,41 @@ Chosen from three proposals (Signal, Conversation, System refined) after a revie
 | Android | Destructive actions are confirmed or can be undone. |
 | Android | Layouts adapt to wide windows (unfolded Fold, tablet, landscape) and to the keyboard. |
 
-## Findings and what was done
+## How the interface meets the principles
 
-| # | Finding (before) | Severity | Improvement | Where |
-|---|---|---|---|---|
-| U-01 | Main buttons (Send, Listen) sat in the middle of a scrolling page and moved with the content | High | Main action fixed at the bottom of every screen, full width, 56 dp high | [`ActionScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt), [`PrimaryButton`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
-| U-02 | On Receive, the decoded message was at the very bottom, below controls and help text | High | Result card comes first; controls moved below it and the buttons to the bottom | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
-| U-03 | Removing a quick message meant hitting an 18 dp cross inside a chip | High | Edit mode: a tap on the whole chip removes it | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
-| U-04 | Deleting a history entry was immediate and final | High | Undo bar after deleting one entry or clearing all | [`HistoryViewModel.undo`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
-| U-05 | Small fixed title "Sosin · Morse"; no page title | Medium | Compact title naming the page; a large collapsing title was tried and dropped because it pushed the channel choice off the screen (U-19) | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
-| U-06 | Flat page of loose controls and labels | Medium | Content grouped into outlined cards | [`SectionCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
-| U-07 | Tabs used text glyphs ("·–", "≡") as icons | Medium | Icons with labels; now the app's own: flash, waves, clock (U-23) | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
-| U-08 | Quick messages in a sideways-scrolling row hid most of them | Medium | Chips wrap onto several lines | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
-| U-09 | After refusing a permission the user was told to find the system settings themselves | Medium | "Open app settings" button; the text names the permission | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
-| U-10 | The keyboard could cover the Send button | Medium | Content and actions end at the keyboard | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
-| U-11 | App window was white for a moment when starting in dark mode | Medium | Window as dark as the app in both modes | [`values/themes.xml`](../../app/src/main/res/values/themes.xml) |
-| U-12 | Content stretched over the full width of wide screens | Medium | Content limited to 640 dp and centred | [`MAX_CONTENT_WIDTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
-| U-13 | Chosen send channels shown by colour only | Low | Tick on each chosen channel tile | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
-| U-14 | No feedback on message length until the limit was hit; no progress while sending | Low | Character counter; progress bar and "Stop sending" while sending; hint when no channel is chosen | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
-| U-15 | Screen readers: sliders read as percentages, received text not announced, delete buttons all called "Delete" | Low | Sliders say name and value, received text is a live region, delete buttons name their message, card titles are headings | [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt), [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt), [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt) |
-| U-16 | Empty history was one line of text in a corner | Low | Centred empty state with icon | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt) |
-| U-17 | No themed (monochrome) launcher icon; no predictive back animation | Low | Monochrome icon layer; predictive back enabled | [`ic_launcher.xml`](../../app/src/main/res/mipmap-anydpi/ic_launcher.xml), [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
+What the interface does today. Changing one of these reopens a problem that was found and solved in an earlier review.
 
-| U-18 | All texts were hard-coded in English | Medium | Texts moved to resources; Estonian translation; language selectable per app in the system settings | [17 Languages](../features/17-languages.md) |
-| U-19 | The large title left the top fifth of Send empty, so the channel choice was cut off behind the Send button | High | Compact title; counter moved beside the location button; everything fits on 360 × 780 dp | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt), [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
-| U-20 | SOS, the app's purpose, was one of four equal chips and needed two taps | High | Red SOS button on top of Send: one tap, repeats until stopped | [04 Composing and sending](../features/04-compose-and-send.md) |
-| U-21 | Morse preview in thin, small typed characters | Medium | Solid dots and bars | [`MorseMarks`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/MorseMarks.kt) |
-| U-22 | Colours came only from the phone's wallpaper; no look of its own | Medium | The "Signal" colours and title font | [`Theme.kt`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Theme.kt) |
-| U-23 | Tab icons suggested internet messaging (paper plane) and file download (arrow); launcher icon read as a typing indicator | Medium | Own icons and a new launcher icon | [`SosinIcons`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinIcons.kt), [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml) |
-| U-24 | The signal meter showed only the current level | Low | Bar history of the last two seconds | [16 Signal meter](../features/16-calibration-signal-meter.md) |
-| U-25 | No light look: a dark screen is hard to read in sunlight (was O-03) | Medium | Light colour scheme that follows the phone's mode | [`Theme.kt`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Theme.kt) |
-| U-26 | No touch feedback on actions (was O-04) | Low | A short tick on SOS, Send message, Stop, Listen and Undo | [`Haptics`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Haptics.kt) |
-| U-27 | Wide windows only centred the content (was O-05) | Medium | From 840 dp the history is shown beside Send | [`WindowLayout`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/WindowLayout.kt), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
-| U-28 | On a phone on its side the bottom tabs and the action bar left little room for content (was O-06) | Medium | Tabs at the side when the window is low and wide | [`WindowLayout`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/WindowLayout.kt) |
-| U-29 | Receive explained the tone search in technical terms, "400–20000 Hz" (was O-07) | Low | One plain sentence; the frequency is named only once a tone is being listened to | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
+| Area | What the interface does | Where |
+|---|---|---|
+| Main action | Each screen's main action is fixed at the bottom, full width and 56 dp high; it does not scroll with the content and ends at the keyboard when that is open | [`ActionScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
+| SOS | A red button at the top of Send sends SOS with one tap and repeats it until stopped | [04 Composing and sending](../features/04-compose-and-send.md) |
+| Fits one screen | A compact page title; the whole Send screen, down to the choice of channels, fits on 360 × 780 dp without scrolling | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
+| Result first | On Receive the decoded message is the first card; controls come below it | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
+| Grouping | Related content sits in outlined cards; choices are tiles with an icon | [`SectionCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt), [`ChoiceTile`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
+| Morse | Drawn as solid dots and bars; screen readers get the written code | [`MorseMarks`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/MorseMarks.kt) |
+| Quick messages | Chips wrap onto several lines; in edit mode a tap on the whole chip removes it | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
+| Undo | Deleting a history entry or clearing the history can be taken back from a bar at the bottom; clearing asks first | [`HistoryViewModel.undo`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt) |
+| Feedback | Character counter; progress bar and "Stop sending" while sending; a hint when no channel is chosen; a short tick on SOS, Send message, Stop, Listen and Undo | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt), [`Haptics`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Haptics.kt) |
+| Signal meter | The level of the last two seconds as bars, with the on/off threshold as a line | [16 Signal meter](../features/16-calibration-signal-meter.md) |
+| Plain words | Receive says that the tone is found automatically and names a frequency only while listening | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
+| Permissions | Asked at the moment they are needed; after a refusal the text names the permission and a button opens the app's settings | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt), [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt) |
+| Not colour alone | Chosen channels and the chosen source carry a tick; the signal state has a text as well as a colour | [`ChoiceTile`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
+| Screen readers | Sliders say their name and value, received text is announced as it arrives, each delete button names its message | [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt), [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt), [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt) |
+| Empty state | An empty history shows a centred icon and explanation | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt) |
+| Colours and mode | Own palette in light and dark, following the phone's mode; the window behind the app has the app's background colour, so starting it never flashes | [`Theme.kt`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Theme.kt), [`themes.xml`](../../app/src/main/res/values/themes.xml) |
+| Icons | Own tab and control icons; launcher icon with a monochrome layer for themed icons | [`SosinIcons`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinIcons.kt), [`ic_launcher.xml`](../../app/src/main/res/mipmap-anydpi/ic_launcher.xml) |
+| Navigation | Bottom tabs for the three sections; Settings behind a button in the top bar with a back arrow; predictive back | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt), [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
+| Window sizes | Content is at most 640 dp wide and centred; on a phone on its side the tabs stand at the side; from 840 dp the history is shown beside Send | [`WindowLayout`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/WindowLayout.kt), [`MAX_CONTENT_WIDTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt) |
+| Screen on | The screen stays on while listening | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
+| Languages | All texts are resources, in English and Estonian; the language can be chosen per app in the system settings | [17 Languages](../features/17-languages.md) |
 
 Estonian:
 
 ![The four screens in Estonian](screens-estonian.png)
 
-## Already in line
+## Open items
 
-- Bottom tab bar with three top-level sections; Settings behind a button in the top bar, with a back arrow.
-- The screen stays on while listening; clearing the history asks first.
-- Permissions are requested at the moment they are needed.
-
-## Still open
+Numbers are stable and never reused; O-01 and O-03 to O-07 were resolved and removed.
 
 | # | Item | Why it is open | Recommendation |
 |---|---|---|---|
@@ -122,3 +114,5 @@ Estonian:
 - Add a case to [`AppScreensTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/AppScreensTest.kt) for a new
   screen or flow. Running `./gradlew :app:testDebugUnitTest` saves a picture of every screen to
   `app/build/outputs/roborazzi/`; look at them before merging.
+- When an open item is resolved, remove it from the open items and describe what the interface now does under
+  [How the interface meets the principles](#how-the-interface-meets-the-principles). A new item gets the next free `O-nn` number.

@@ -77,7 +77,7 @@ Documentation lives in `docs/`:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
 - **Location:** "Add my location" on the Send tab puts your GPS position into the message; a received position opens in a map ([details](docs/features/18-send-location.md)).
 - **Languages:** English and Estonian; the app follows the phone's language ([details](docs/features/17-languages.md)).
-- [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review, the "Signal" design in light and dark, improvements made and open items.
+- [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review: the "Signal" design in light and dark, how the interface meets the principles, and open items.
 - [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, open findings, accepted risks and the controls in place.
 - [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
 
