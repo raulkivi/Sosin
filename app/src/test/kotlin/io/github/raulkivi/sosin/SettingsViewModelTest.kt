@@ -1,13 +1,56 @@
 package io.github.raulkivi.sosin
 
+import io.github.raulkivi.sosin.core.Signal
+import io.github.raulkivi.sosin.send.MorseTransmitter
 import io.github.raulkivi.sosin.settings.MorseSettings
 import io.github.raulkivi.sosin.settings.SettingsViewModel
+import io.github.raulkivi.sosin.settings.TestToneUiState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
+    /** Stands in for the speaker: records what it was asked to play and takes as long as the real one. */
+    private class FakeTonePlayer(private val failure: Exception? = null) : MorseTransmitter {
+        val played = mutableListOf<List<Signal>>()
+        var cancelled = false
+
+        override suspend fun transmit(signals: List<Signal>) {
+            failure?.let { throw it }
+            played += signals
+            try {
+                delay(signals.sumOf { it.durationMs })
+            } catch (e: CancellationException) {
+                cancelled = true
+                throw e
+            }
+        }
+    }
+
+    private val dispatcher = StandardTestDispatcher()
     private val repository = FakeSettingsRepository()
-    private val vm = SettingsViewModel(repository)
+    private val tonePlayer = FakeTonePlayer()
+    private val vm = SettingsViewModel(repository, tonePlayer)
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
 
     @Test
     fun `defaults are 10 words per minute and 800 Hz`() {
@@ -17,7 +60,7 @@ class SettingsViewModelTest {
     @Test
     fun `shows what the repository holds`() {
         val stored = FakeSettingsRepository(MorseSettings(wpm = 15, toneHz = 600))
-        assertEquals(MorseSettings(15, 600), SettingsViewModel(stored).settings.value)
+        assertEquals(MorseSettings(15, 600), SettingsViewModel(stored, tonePlayer).settings.value)
     }
 
     @Test
@@ -56,5 +99,73 @@ class SettingsViewModelTest {
         vm.onToneHzChange(1200)
         vm.resetToDefaults()
         assertEquals(MorseSettings(), repository.settings.value)
+    }
+
+    @Test
+    fun `the supported tone frequencies are every step of the range`() {
+        assertEquals(listOf(400, 500, 600, 700, 800, 900, 1000, 1100, 1200), MorseSettings.TONE_FREQUENCIES)
+    }
+
+    @Test
+    fun `test tone plays the letter V at the configured speed`() = runTest(dispatcher) {
+        vm.onWpmChange(12) // 100 ms unit
+        vm.playTestTone()
+        advanceUntilIdle()
+        val expected = listOf(
+            Signal(true, 100), Signal(false, 100), Signal(true, 100), Signal(false, 100),
+            Signal(true, 100), Signal(false, 100), Signal(true, 300),
+        )
+        assertEquals(listOf(expected), tonePlayer.played)
+    }
+
+    @Test
+    fun `test tone is marked as playing until it ends`() = runTest(dispatcher) {
+        assertEquals(TestToneUiState(), vm.testTone.value)
+        vm.playTestTone()
+        assertTrue(vm.testTone.value.playing)
+        advanceTimeBy(500)
+        assertTrue(vm.testTone.value.playing)
+        advanceUntilIdle()
+        assertFalse(vm.testTone.value.playing)
+    }
+
+    @Test
+    fun `test tone is not started twice`() = runTest(dispatcher) {
+        vm.playTestTone()
+        advanceTimeBy(100)
+        vm.playTestTone()
+        advanceUntilIdle()
+        assertEquals(1, tonePlayer.played.size)
+    }
+
+    @Test
+    fun `stopping cancels the test tone`() = runTest(dispatcher) {
+        vm.playTestTone()
+        advanceTimeBy(100)
+        vm.stopTestTone()
+        advanceUntilIdle()
+        assertTrue(tonePlayer.cancelled)
+        assertFalse(vm.testTone.value.playing)
+    }
+
+    @Test
+    fun `test tone can be played again after it ended`() = runTest(dispatcher) {
+        vm.playTestTone()
+        advanceUntilIdle()
+        vm.playTestTone()
+        advanceUntilIdle()
+        assertEquals(2, tonePlayer.played.size)
+    }
+
+    @Test
+    fun `a speaker failure is reported and cleared by the next attempt`() = runTest(dispatcher) {
+        val failing = SettingsViewModel(repository, FakeTonePlayer(IllegalStateException("no speaker")))
+        failing.playTestTone()
+        advanceUntilIdle()
+        assertEquals(TestToneUiState(playing = false, error = "no speaker"), failing.testTone.value)
+
+        failing.playTestTone()
+        assertEquals(TestToneUiState(playing = true), failing.testTone.value)
+        advanceUntilIdle()
     }
 }

@@ -1,7 +1,16 @@
 package io.github.raulkivi.sosin.core
 
-/** What has been received so far. */
-data class Reception(val morse: String, val text: String, val signalOn: Boolean)
+/**
+ * What has been received so far, with the latest measured [level] and the on/off [threshold]
+ * it was compared with (both in the unit of the levels that were fed in).
+ */
+data class Reception(
+    val morse: String,
+    val text: String,
+    val signalOn: Boolean,
+    val level: Double = 0.0,
+    val threshold: Double = 0.0,
+)
 
 /** Receiving pipeline: measured levels -> on/off signals -> written Morse -> text. */
 class MorseReceiver(
@@ -13,7 +22,7 @@ class MorseReceiver(
 
     fun snapshot(nowMs: Long, fallbackUnitMs: Long? = null): Reception {
         val morse = decoder.decode(detector.signals(nowMs), fallbackUnitMs)
-        return Reception(morse, codec.decode(morse), detector.isOn)
+        return Reception(morse, codec.decode(morse), detector.isOn, detector.level, detector.threshold)
     }
 
     fun reset() = detector.reset()

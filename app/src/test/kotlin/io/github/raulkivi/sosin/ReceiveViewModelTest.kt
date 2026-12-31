@@ -9,6 +9,7 @@ import io.github.raulkivi.sosin.receive.LevelSample
 import io.github.raulkivi.sosin.receive.LevelSource
 import io.github.raulkivi.sosin.receive.ReceiveSource
 import io.github.raulkivi.sosin.receive.ReceiveViewModel
+import io.github.raulkivi.sosin.receive.SignalMeter
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -134,6 +136,75 @@ class ReceiveViewModelTest {
         settings.update(MorseSettings(wpm = 6))
         samplesFor("t t", wpm = 20).map { it.copy(timestampMs = it.timestampMs + 60_000) }.forEach { microphoneLevels.emit(it) }
         assertEquals("EE", vm.state.value.text) // read as dots, so the gap is only a letter gap
+    }
+
+    @Test
+    fun `signal meter shows microphone level and threshold on a decibel scale`() = runTest {
+        vm.start()
+        microphoneLevels.emit(LevelSample(0, 0.001))
+        microphoneLevels.emit(LevelSample(100, 0.1))
+        assertEquals(0.714f, vm.meter.value.level, 0.005f) // -20 dB on a bar that starts at -70 dB
+        assertEquals(0.630f, vm.meter.value.threshold, 0.005f) // halfway between 0.001 and 0.1 is about -26 dB
+    }
+
+    @Test
+    fun `signal meter shows camera brightness and threshold as they are`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        vm.onCameraLevel(LevelSample(0, 0.2))
+        vm.onCameraLevel(LevelSample(100, 0.6))
+        assertEquals(0.6f, vm.meter.value.level, 1e-6f)
+        assertEquals(0.4f, vm.meter.value.threshold, 1e-6f)
+    }
+
+    @Test
+    fun `signal meter is refreshed at most every 30 ms`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        vm.onCameraLevel(LevelSample(0, 0.2))
+        vm.onCameraLevel(LevelSample(10, 0.6))
+        vm.onCameraLevel(LevelSample(20, 0.7))
+        assertEquals(0.2f, vm.meter.value.level, 1e-6f)
+        vm.onCameraLevel(LevelSample(30, 0.8))
+        assertEquals(0.8f, vm.meter.value.level, 1e-6f)
+    }
+
+    @Test
+    fun `signal meter is emptied by stop, clear and switching source`() = runTest {
+        vm.start()
+        microphoneLevels.emit(LevelSample(0, 0.1))
+        vm.stop()
+        assertEquals(SignalMeter(), vm.meter.value)
+
+        vm.start()
+        microphoneLevels.emit(LevelSample(100, 0.1))
+        vm.clear()
+        assertEquals(SignalMeter(), vm.meter.value)
+
+        microphoneLevels.emit(LevelSample(110, 0.1)) // the first sample after Clear is shown at once
+        assertTrue(vm.meter.value.level > 0f)
+        vm.selectSource(ReceiveSource.CAMERA)
+        assertEquals(SignalMeter(), vm.meter.value)
+    }
+
+    @Test
+    fun `shows the tone frequency the microphone has locked onto while listening`() = runTest {
+        assertNull(vm.state.value.detectedToneHz)
+        vm.start()
+        microphoneLevels.emit(LevelSample(0, 0.0, frequencyHz = 800))
+        assertEquals(800, vm.state.value.detectedToneHz)
+        microphoneLevels.emit(LevelSample(10, 0.0, frequencyHz = 600))
+        assertEquals(600, vm.state.value.detectedToneHz)
+        vm.stop()
+        assertNull(vm.state.value.detectedToneHz)
+    }
+
+    @Test
+    fun `camera samples carry no tone frequency`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        vm.onCameraLevel(LevelSample(0, 0.5))
+        assertNull(vm.state.value.detectedToneHz)
     }
 
     private fun later(samples: List<LevelSample>, byMs: Long = 60_000) = samples.map { it.copy(timestampMs = it.timestampMs + byMs) }

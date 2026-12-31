@@ -15,9 +15,10 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 | **Receive by light** | Point the back camera at the flashing light. The app finds the light anywhere in the picture, marks it with a circle and decodes its flashes. |
 | **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
 | **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
-| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
+| **Signal meter** | While listening, a bar shows the signal level and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
+| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
 
-The receiver works out the sender's speed by itself, so both phones do not need the same speed setting. They do need the same tone frequency.
+The receiver works out the sender's speed and tone frequency by itself, so both phones do not need the same settings.
 
 Supported characters: A–Z, 0–9, `. , ? ' ! / ( ) & : ; = + - _ " $ @` and the Estonian
 letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`---.`), so it arrives as Ö.
@@ -30,7 +31,8 @@ letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`-
 
 Tips:
 
-- Sound: keep the phones within a metre or two and turn media volume up.
+- Sound: keep the phones within a metre or two and turn media volume up. *Play test tone* in Settings lets you hear how loud it is.
+- Watch the signal meter: the bar should jump past the line on every dot and dash and fall well below it in between.
 - Light: tap **Listen** a moment before the other phone starts sending (the camera first fixes its
   exposure), hold the receiving phone still and prefer a slower speed (5–10 wpm). The light can be
   anywhere in the picture; a circle appears on it once its flashing has been noticed.
@@ -60,8 +62,8 @@ Documentation lives in `docs/`:
 
 ## Status and known limits
 
-- Unit tests cover the Morse logic, the view models and the message history, including an end-to-end test that
-  synthesizes noisy audio and decodes it again. The hardware classes (flashlight, speaker,
+- Unit tests cover the Morse logic, the view models and the message history, including end-to-end tests that
+  synthesize noisy audio and decode it again. The hardware classes (flashlight, speaker,
   vibration, microphone, camera) and the preferences storage are thin adapters and have **not yet been tried on a real phone**.
 - A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
   the sender's speed; the receiver then assumes its own speed setting.

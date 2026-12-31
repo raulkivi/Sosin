@@ -23,12 +23,28 @@ class EdgeDetector(
     var isOn: Boolean = false
         private set
 
+    /** The most recent level. */
+    var level: Double = 0.0
+        private set
+
+    /**
+     * The level that currently separates on from off (the middle of the hysteresis band). While no
+     * carrier is recognised, it is the level a signal has to exceed to be recognised as one.
+     */
+    var threshold: Double = 0.0
+        private set
+
     fun accept(timestampMs: Long, level: Double) {
         if (lastEdgeMs == null) lastEdgeMs = timestampMs
         window.addLast(Sample(timestampMs, level))
         while (window.first().timestampMs < timestampMs - windowMs) window.removeFirst()
 
-        val on = classify(level)
+        val low = window.minOf { it.level }
+        val high = window.maxOf { it.level }
+        val carrierPresent = carrierPresent(low, high)
+        this.level = level
+        threshold = if (carrierPresent) low + (high - low) * 0.5 else maxOf(minContrastRatio * low, low + minAbsoluteRange)
+        val on = carrierPresent && level > low + (high - low) * (0.5 + if (isOn) -hysteresis else hysteresis)
         if (on != isOn) {
             completed += Signal(isOn, timestampMs - lastEdgeMs!!)
             lastEdgeMs = timestampMs
@@ -48,15 +64,12 @@ class EdgeDetector(
         completed.clear()
         lastEdgeMs = null
         isOn = false
+        level = 0.0
+        threshold = 0.0
     }
 
-    private fun classify(level: Double): Boolean {
-        val low = window.minOf { it.level }
-        val high = window.maxOf { it.level }
+    private fun carrierPresent(low: Double, high: Double): Boolean {
         val range = high - low
-        val carrierPresent = range > 0 && range >= minAbsoluteRange && high >= minContrastRatio * low
-        if (!carrierPresent) return false
-        val margin = if (isOn) -hysteresis else hysteresis
-        return level > low + range * (0.5 + margin)
+        return range > 0 && range >= minAbsoluteRange && high >= minContrastRatio * low
     }
 }

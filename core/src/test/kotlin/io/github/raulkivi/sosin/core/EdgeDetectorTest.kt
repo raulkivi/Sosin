@@ -67,4 +67,41 @@ class EdgeDetectorTest {
         assertFalse(detector.isOn)
         assertEquals(emptyList<Signal>(), detector.signals(end))
     }
+
+    @Test
+    fun `reports the latest level and the threshold halfway between the lowest and highest level`() {
+        val detector = EdgeDetector()
+        detector.feed(0.2 to 100, 0.8 to 100, 0.3 to 10)
+        assertEquals(0.3, detector.level, 1e-9)
+        assertEquals(0.5, detector.threshold, 1e-9)
+    }
+
+    @Test
+    fun `without a carrier the threshold is the level a signal has to exceed`() {
+        val quiet = EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
+        quiet.feed(0.001 to 100, 0.002 to 100)
+        assertEquals(0.011, quiet.threshold, 1e-9) // the absolute requirement decides
+
+        val noisy = EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
+        noisy.feed(0.05 to 100, 0.08 to 100)
+        assertEquals(0.15, noisy.threshold, 1e-9) // the ratio decides: noise raises the bar
+        assertFalse(noisy.isOn)
+    }
+
+    @Test
+    fun `a level above the reported threshold is recognised as a signal`() {
+        val detector = EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
+        val end = detector.feed(0.05 to 100)
+        detector.accept(end, detector.threshold + 0.001)
+        assertTrue(detector.isOn)
+    }
+
+    @Test
+    fun `reset clears level and threshold`() {
+        val detector = EdgeDetector()
+        detector.feed(0.2 to 100, 0.8 to 100)
+        detector.reset()
+        assertEquals(0.0, detector.level, 0.0)
+        assertEquals(0.0, detector.threshold, 0.0)
+    }
 }

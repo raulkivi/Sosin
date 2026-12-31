@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
             )
         }
         initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings, historyRepository) }
-        initializer { SettingsViewModel(settingsRepository) }
+        initializer { SettingsViewModel(settingsRepository, ToneTransmitter(toneHz)) }
         initializer { HistoryViewModel(historyRepository) }
         initializer { QuickMessagesViewModel(StoredQuickMessageRepository(SharedPreferencesTextStorage(messages, "quick_messages"))) }
     }
@@ -137,6 +137,8 @@ private fun SosinApp(
     val sendState by sendViewModel.state.collectAsStateWithLifecycle()
     val receiveState by receiveViewModel.state.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+    val testTone by settingsViewModel.testTone.collectAsStateWithLifecycle()
+    val signalMeter = receiveViewModel.meter.collectAsStateWithLifecycle() // read only where it is drawn
     val history by historyViewModel.entries.collectAsStateWithLifecycle()
     val quickMessages by quickMessagesViewModel.messages.collectAsStateWithLifecycle()
 
@@ -204,6 +206,9 @@ private fun SosinApp(
                 onWpmChange = settingsViewModel::onWpmChange,
                 onToneHzChange = settingsViewModel::onToneHzChange,
                 onReset = settingsViewModel::resetToDefaults,
+                testTone = testTone,
+                onPlayTestTone = settingsViewModel::playTestTone,
+                onStopTestTone = settingsViewModel::stopTestTone,
                 modifier = Modifier.padding(padding),
             )
             tab == Tab.SEND -> SendScreen(
@@ -233,6 +238,7 @@ private fun SosinApp(
                 onStop = receiveViewModel::stop,
                 onClear = receiveViewModel::clear,
                 onCameraLevel = receiveViewModel::onCameraLevel,
+                meter = { signalMeter.value },
                 modifier = Modifier.padding(padding),
             )
         }

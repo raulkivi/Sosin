@@ -42,6 +42,7 @@ import androidx.core.content.ContextCompat
 import io.github.raulkivi.sosin.receive.LevelSample
 import io.github.raulkivi.sosin.receive.ReceiveSource
 import io.github.raulkivi.sosin.receive.ReceiveUiState
+import io.github.raulkivi.sosin.receive.SignalMeter
 import io.github.raulkivi.sosin.settings.MorseSettings
 
 private val sourceLabels = mapOf(
@@ -64,6 +65,7 @@ fun ReceiveScreen(
     onStop: () -> Unit,
     onClear: () -> Unit,
     onCameraLevel: (LevelSample) -> Unit,
+    meter: () -> SignalMeter,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -123,8 +125,10 @@ fun ReceiveScreen(
             if (state.listening) SignalIndicator(state.signalOn)
         }
 
+        if (state.listening) SignalMeterBar(meter)
+
         if (state.source == ReceiveSource.MICROPHONE) {
-            Text("Listening for a ${settings.toneHz} Hz tone (change in Settings)", style = MaterialTheme.typography.bodySmall)
+            Text(toneDescription(state.detectedToneHz, settings.toneHz), style = MaterialTheme.typography.bodySmall)
         }
 
         if (permissionDenied) {
@@ -141,6 +145,15 @@ fun ReceiveScreen(
             }
         }
         MorseText(label = "Morse", value = state.morse)
+    }
+}
+
+private fun toneDescription(detectedHz: Int?, configuredHz: Int): String {
+    val range = "${MorseSettings.TONE_HZ_RANGE.first}–${MorseSettings.TONE_HZ_RANGE.last} Hz"
+    return when (detectedHz) {
+        null -> "The tone is found automatically ($range), starting at $configuredHz Hz (change in Settings)"
+        configuredHz -> "Listening at $detectedHz Hz; a tone at another frequency ($range) is found automatically"
+        else -> "Found a tone at $detectedHz Hz (your setting is $configuredHz Hz)"
     }
 }
 
