@@ -66,5 +66,4 @@ runs on Android 14 or newer.
 
 ## Known limits
 
-- English only.
 - The selected channels and receive source are not saved between launches (speed, tone frequency, the history and the quick messages are).

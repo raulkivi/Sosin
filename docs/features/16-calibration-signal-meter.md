@@ -3,7 +3,7 @@
 ## Summary
 
 While listening, a row of level bars shows how strong the signal has been over the last two seconds and where the on/off threshold lies.
-The microphone finds the sender's tone frequency by itself, so the two phones no longer need the
+The microphone finds the sender's tone frequency by itself, so the two phones do not need the
 same frequency setting. Settings has a "Play test tone" button for checking volume and pitch.
 
 ## Behaviour
@@ -113,11 +113,11 @@ Test tone (Settings):
 
 - None of this has been tried on a physical phone: the logic is covered by JVM tests with synthesized audio,
   but the constants (minimum amplitude, dominance ratio, −70 dB meter floor) are not tuned to real microphones and rooms.
-- Only the nine supported frequencies are detected; a tone from another source more than about ±50 Hz away from all of them is not found.
+- Only the supported frequencies (400–20 000 Hz in 100 Hz steps) are detected; a tone from another source more than about ±50 Hz away from all of them is not found.
 - A voice or another tonal sound can pull the lock away while no message is being received; a following Morse tone takes it
   back within 40 ms, but a noise that keeps standing out at one frequency can delay that by up to 3 seconds.
 - After a message ends, a sender on another frequency is picked up only once the hold (up to 3 seconds) has passed.
 - The decoded signal and the meter lag the sound by 40 ms.
 - The threshold line shows the middle of the hysteresis band; the actual switching points are 10 % of the range above and below it.
-- The meter has no numeric read-out and gives no spoken or written verdict ("too weak"); the user reads the bar.
+- The meter has no numeric read-out and gives no spoken or written verdict ("too weak"); the user reads the bars.
 - The test tone follows the phone's media volume; nothing is played if the volume is zero, and the app does not say so.
