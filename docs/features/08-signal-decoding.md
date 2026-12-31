@@ -27,7 +27,8 @@ On/off → Morse:
 
 | Responsibility | Code |
 |---|---|
-| Adaptive threshold, hysteresis, on/off intervals | [`EdgeDetector`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L11), [`accept`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L37), [`carrierPresent`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L71) |
+| Adaptive threshold, hysteresis, on/off intervals | [`EdgeDetector`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L11), [`accept`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L39), [`carrierPresent`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L74) |
+| Limit on kept signals | [`EdgeDetector.DEFAULT_MAX_SIGNALS`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/EdgeDetector.kt#L81) |
 | Glitch removal | [`SignalDecoder.removeGlitches`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L31) |
 | Speed (unit) estimation | [`SignalDecoder.estimateUnit`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L48) |
 | Classifying marks and gaps | [`SignalDecoder.decode`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L15), thresholds in its [companion](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L66) |
@@ -37,7 +38,7 @@ On/off → Morse:
 
 ## Tests
 
-- [`EdgeDetectorTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/EdgeDetectorTest.kt) – edges, adaptation to ambient level, noise rejection, hysteresis, reported level and threshold, reset.
+- [`EdgeDetectorTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/EdgeDetectorTest.kt) – edges, adaptation to ambient level, noise rejection, hysteresis, reported level and threshold, reset, limit on kept signals.
 - [`SignalDecoderTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/SignalDecoderTest.kt) – any speed, jitter, leading/trailing silence, glitches, equal-length marks.
 - [`ReceiveViewModelTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/ReceiveViewModelTest.kt) – `speed from settings tells dots from dashes when all marks are equally long`.
 - [`MorseReceiverTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/MorseReceiverTest.kt) – 30 fps camera-like sampling and noisy audio, end to end.
@@ -52,4 +53,5 @@ On/off → Morse:
 ## Known limits
 
 - A message made only of equal marks (only `E`s or only `T`s) sent at a speed far from the receiver's own speed setting can be misread.
-- Received signals are kept for the whole session; very long sessions grow memory and decoding time. Use Clear.
+- Only the latest 2000 on/off signals (roughly 250 characters) are kept, so memory and decoding time stay bounded
+  ([threat T-01](../security/THREAT_MODEL.md#findings)). In a longer session the beginning of the text drops off; use Clear between messages.

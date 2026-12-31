@@ -70,6 +70,8 @@ fun SendScreen(
             supportingText = {
                 if (state.unsupported.isNotEmpty()) {
                     Text("No Morse code for: ${state.unsupported.joinToString(" ")} (skipped)")
+                } else if (state.text.length >= SendUiState.MAX_MESSAGE_LENGTH) {
+                    Text("Longest message: ${SendUiState.MAX_MESSAGE_LENGTH} characters")
                 }
             },
             isError = state.unsupported.isNotEmpty(),

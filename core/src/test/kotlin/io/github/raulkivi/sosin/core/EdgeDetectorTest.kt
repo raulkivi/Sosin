@@ -104,4 +104,26 @@ class EdgeDetectorTest {
         assertEquals(0.0, detector.level, 0.0)
         assertEquals(0.0, detector.threshold, 0.0)
     }
+
+    @Test
+    fun `keeps only the most recent signals so an endless transmission cannot exhaust memory`() {
+        val detector = EdgeDetector(maxSignals = 6)
+        var t = 0L
+        repeat(50) { i ->
+            val level = if (i % 2 == 0) 0.0 else 1.0
+            repeat(10 + i) { detector.accept(t, level); t += 10 } // every signal is 10 ms longer than the one before
+        }
+        val signals = detector.signals(t)
+        assertEquals(7, signals.size) // six completed signals and the one in progress
+        assertEquals(Signal(true, 590), signals.last())
+        assertEquals(Signal(true, 530), signals.first())
+    }
+
+    @Test
+    fun `the default limit is far above an ordinary message`() {
+        val detector = EdgeDetector()
+        var t = 0L
+        repeat(1000) { i -> repeat(5) { detector.accept(t, if (i % 2 == 0) 0.0 else 1.0); t += 10 } }
+        assertEquals(1000, detector.signals(t).size)
+    }
 }

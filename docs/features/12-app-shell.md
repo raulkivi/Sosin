@@ -18,11 +18,11 @@ runs on Android 14 or newer.
 
 | Responsibility | Code |
 |---|---|
-| Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
-| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L120), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L128), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L145) |
-| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L152) |
-| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L157) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L128) |
-| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L112) |
+| Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
+| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L129), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L137), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L154) |
+| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L161) |
+| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L166) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L137) |
+| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L121) |
 | Permissions, optional hardware, launcher entry | [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 | Supported Android versions, dependencies | [`app/build.gradle.kts`](../../app/build.gradle.kts) |
 | Launcher icon | [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml) |

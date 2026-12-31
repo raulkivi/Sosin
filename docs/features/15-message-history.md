@@ -50,14 +50,14 @@ Quick messages:
 | Ids, timestamps, newest first, limit of 100, replace, delete, clear | [`StoredHistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L15), [`record`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L24) |
 | Quick message list with presets until something is stored | [`StoredQuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L51) |
 | Persistence abstraction and its adapter (app preferences) | [`TextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L8), [`SharedPreferencesTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/SharedPreferencesTextStorage.kt#L7) |
-| Saving a sent message | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L49) |
+| Saving a sent message | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L55) |
 | Saving a received message once per session | [`ReceiveViewModel.saveToHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L153), [`startNewSession`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L160), called from [`stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L85), [`clear`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L93) and [`selectSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L65) |
 | History screen logic | [`HistoryViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt#L6) |
 | Quick message logic | [`QuickMessagesViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/QuickMessagesViewModel.kt#L6) |
 | History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L43), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L100) |
-| Quick message chips and the save button | [`QuickMessageRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L119) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L44) |
-| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L120), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L152) in `SosinApp` |
-| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
+| Quick message chips and the save button | [`QuickMessageRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L121) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L44) |
+| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L129), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L161) in `SosinApp` |
+| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
 
 `SendViewModel` and `ReceiveViewModel` receive only a `MessageRecorder`; reading, deleting and
 clearing are available to `HistoryViewModel` alone. Everything except `SharedPreferencesTextStorage`
@@ -98,6 +98,8 @@ and the composables is plain Kotlin. Both lists live in the preferences file `me
 
 ## Known limits
 
+- History and quick messages are excluded from cloud backup and device-to-device transfer
+  ([threat T-03](../security/THREAT_MODEL.md#findings)), so they do not move to a new phone.
 - A received text is saved only at Stop, Clear or a source switch (leaving the Receive tab and
   opening Settings stop listening, so they save too). If the app is closed or killed while it is
   still listening, that text is lost.
