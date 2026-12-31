@@ -55,9 +55,9 @@ Quick messages:
 | Saving a received message once per session | [`ReceiveViewModel.saveToHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L153), [`startNewSession`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L160), called from [`stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L85), [`clear`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L93) and [`selectSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L65) |
 | History screen logic | [`HistoryViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt#L6) |
 | Quick message logic | [`QuickMessagesViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/QuickMessagesViewModel.kt#L6) |
-| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L50), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L94) |
-| Quick message chips and the save button | [`QuickMessageCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L106) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L54) |
-| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L83), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L120) in `SosinApp` |
+| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L53), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L98) |
+| Quick message chips and the save button | [`QuickMessageCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L110) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L56) |
+| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L86), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L126) in `SosinApp` |
 | Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 
 `SendViewModel` and `ReceiveViewModel` receive only a `MessageRecorder`; reading, deleting and
@@ -107,6 +107,6 @@ and the composables is plain Kotlin. Both lists live in the preferences file `me
 - Sent messages are not de-duplicated: sending the same text five times gives five entries.
 - An entry records neither the channels or source used nor the speed.
 - The whole list is rewritten on every change; fine for 100 entries, not meant for thousands.
-- No search, export or sharing; texts are English and hard-coded in the composables.
+- No search, export or sharing.
 - Developed and unit tested on the JVM only. The screens and the preferences adapter have not yet
   been run on a physical phone.

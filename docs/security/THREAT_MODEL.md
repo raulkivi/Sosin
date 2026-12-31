@@ -34,7 +34,7 @@ Facts that shape the analysis (checked in the code):
   ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L4)). It has **no `INTERNET` permission**, so
   no data can leave the device over the network.
 - The only exported component is the launcher activity
-  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L22)); it accepts no intent data. The only intent the app sends opens its own page in the system settings. There are no
+  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L23)); it accepts no intent data. The only intent the app sends opens its own page in the system settings. There are no
   services, receivers, providers, deep links, WebViews, native code of its own or logging calls.
 - Audio and camera frames are reduced to one brightness/loudness number per block and discarded; they are never
   written to storage.

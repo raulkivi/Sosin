@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.raulkivi.sosin.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -28,12 +30,14 @@ fun SignalMeterBar(meter: () -> SignalMeter, modifier: Modifier = Modifier) {
     val belowColor = MaterialTheme.colorScheme.outline
     val markerColor = MaterialTheme.colorScheme.onSurface
 
+    val description = stringResource(R.string.meter_description)
+
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Canvas(
             Modifier
                 .fillMaxWidth()
                 .height(BAR_HEIGHT + MARKER_OVERHANG * 2)
-                .clearAndSetSemantics { contentDescription = "Signal level meter" },
+                .clearAndSetSemantics { contentDescription = description },
         ) {
             val current = meter()
             val overhang = MARKER_OVERHANG.toPx()
@@ -53,8 +57,7 @@ fun SignalMeterBar(meter: () -> SignalMeter, modifier: Modifier = Modifier) {
             drawLine(markerColor, Offset(markerX, 0f), Offset(markerX, size.height), strokeWidth = MARKER_WIDTH.toPx())
         }
         Text(
-            "Bar: signal level. Line: the level that counts as a signal. " +
-                "The bar should jump past the line on every dot and dash and fall well below it in between.",
+            stringResource(R.string.meter_help),
             style = MaterialTheme.typography.bodySmall,
         )
     }

@@ -58,6 +58,7 @@ Every pull request is also built by GitHub Actions, which attaches the debug APK
 Documentation lives in `docs/`:
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
+- **Languages:** English and Estonian; the app follows the phone's language ([details](docs/features/17-languages.md)).
 - [docs/ux/UX_REVIEW.md](docs/ux/UX_REVIEW.md) – UX/UI review against One UI guidelines, improvements made and open items.
 - [docs/security/THREAT_MODEL.md](docs/security/THREAT_MODEL.md) – threat analysis, findings and their status.
 - [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.

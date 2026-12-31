@@ -170,6 +170,33 @@ class AppScreensTest {
     }
 
     @Test
+    @Config(qualifiers = "+et")
+    fun `the interface is in Estonian on a phone set to Estonian`() {
+        history.record(Direction.SENT, "SOS")
+        showApp()
+        compose.onNodeWithText("Kiirsõnumid").assertExists()
+        compose.onNodeWithText("10 sõna minutis · toon 800 Hz. Muuda seadetes.").assertExists()
+        picture("et-send")
+
+        compose.onNodeWithText("Võta vastu").performClick()
+        compose.onNodeWithText("Midagi pole veel vastu võetud").assertExists()
+        compose.onNodeWithText("Kuula").assertIsEnabled()
+        picture("et-receive")
+
+        compose.onNodeWithText("Ajalugu").performClick()
+        compose.onNodeWithContentDescription("Kustuta SOS").performClick()
+        compose.onNodeWithText("Sõnum kustutatud").assertExists()
+        compose.onNodeWithText("Võta tagasi").performClick()
+        compose.onNodeWithText("SOS").assertExists()
+        picture("et-history")
+
+        compose.onNodeWithContentDescription("Seaded").performClick()
+        compose.onNodeWithText("10 sõna minutis").assertExists()
+        compose.onNodeWithText("Tooni sagedus").assertExists()
+        picture("et-settings")
+    }
+
+    @Test
     @Config(qualifiers = "w780dp-h360dp-xxhdpi")
     fun `a phone on its side keeps the content and the action visible`() {
         showApp()
