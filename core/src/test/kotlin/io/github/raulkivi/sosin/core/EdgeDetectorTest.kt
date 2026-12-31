@@ -1,0 +1,70 @@
+package io.github.raulkivi.sosin.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class EdgeDetectorTest {
+    /** Feeds a level every 10 ms; each pair is (level, duration in ms). */
+    private fun EdgeDetector.feed(vararg segments: Pair<Double, Long>): Long {
+        var t = 0L
+        for ((level, duration) in segments) {
+            repeat((duration / 10).toInt()) {
+                accept(t, level)
+                t += 10
+            }
+        }
+        return t
+    }
+
+    @Test
+    fun `turns level changes into on and off signals`() {
+        val detector = EdgeDetector()
+        val end = detector.feed(0.01 to 500, 0.8 to 100, 0.01 to 100, 0.8 to 300, 0.01 to 200)
+        assertEquals(
+            listOf(
+                Signal(false, 500), Signal(true, 100), Signal(false, 100),
+                Signal(true, 300), Signal(false, 200),
+            ),
+            detector.signals(end),
+        )
+    }
+
+    @Test
+    fun `adapts the threshold to ambient level`() {
+        val detector = EdgeDetector(minContrastRatio = 1.2, minAbsoluteRange = 0.05)
+        val end = detector.feed(0.50 to 300, 0.70 to 100, 0.50 to 100)
+        assertEquals(listOf(Signal(false, 300), Signal(true, 100), Signal(false, 100)), detector.signals(end))
+    }
+
+    @Test
+    fun `noise below the contrast requirements stays off`() {
+        val detector = EdgeDetector(minContrastRatio = 2.0, minAbsoluteRange = 0.05)
+        var t = 0L
+        repeat(200) { i ->
+            detector.accept(t, if (i % 2 == 0) 0.001 else 0.02)
+            t += 10
+        }
+        assertEquals(listOf(Signal(false, 2000)), detector.signals(t))
+        assertFalse(detector.isOn)
+    }
+
+    @Test
+    fun `hysteresis keeps state on small wobble around the threshold`() {
+        val detector = EdgeDetector()
+        val end = detector.feed(0.0 to 200, 1.0 to 100, 0.55 to 50, 1.0 to 50, 0.0 to 100)
+        assertEquals(listOf(Signal(false, 200), Signal(true, 200), Signal(false, 100)), detector.signals(end))
+    }
+
+    @Test
+    fun `reports whether a mark is in progress and can be reset`() {
+        val detector = EdgeDetector()
+        val end = detector.feed(0.0 to 100, 1.0 to 50)
+        assertTrue(detector.isOn)
+        assertEquals(listOf(Signal(false, 100), Signal(true, 50)), detector.signals(end))
+        detector.reset()
+        assertFalse(detector.isOn)
+        assertEquals(emptyList<Signal>(), detector.signals(end))
+    }
+}
