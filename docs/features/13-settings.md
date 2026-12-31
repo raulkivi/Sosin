@@ -41,7 +41,7 @@ speed and the tone frequency, and play a test tone. The values are remembered be
 | Gear icon, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L97), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L131) |
 | Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L40) |
 | Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L102) |
-| Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L107) |
+| Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L112) |
 | Frequency used for beeps | [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39) |
 | Frequency used for listening | [`MicrophoneLevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L23) |
 

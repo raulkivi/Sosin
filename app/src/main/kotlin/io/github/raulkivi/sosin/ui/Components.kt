@@ -23,6 +23,20 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.raulkivi.sosin.core.LocationText
+import io.github.raulkivi.sosin.core.GeoPosition
+import io.github.raulkivi.sosin.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.Icon
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.size
+import android.widget.Toast
+import android.content.Context
+import android.content.ActivityNotFoundException
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -121,3 +135,24 @@ private val ACTION_HEIGHT = 52.dp
 /** Opens this app's page in the system settings, where a refused permission can be allowed. */
 fun appSettingsIntent(packageName: String) =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+
+/** Shows [position] in the phone's map app; says so when there is none. */
+fun openInMap(context: Context, position: GeoPosition) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(LocationText.geoUri(position))))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.no_map_app, Toast.LENGTH_LONG).show()
+    }
+}
+
+/** A button that opens [position] in a map. */
+@Composable
+fun OpenInMapChip(position: GeoPosition, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    AssistChip(
+        onClick = { openInMap(context, position) },
+        label = { Text(stringResource(R.string.open_map)) },
+        leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+        modifier = modifier,
+    )
+}

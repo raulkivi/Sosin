@@ -110,6 +110,7 @@ fun ReceiveScreen(
                 )
             }
             MorseText(label = stringResource(R.string.morse_code), value = state.morse)
+            state.position?.let { OpenInMapChip(it) }
         }
 
         if (permissionDenied) {

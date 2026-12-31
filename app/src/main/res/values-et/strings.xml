@@ -9,6 +9,9 @@
     <string name="action_back">Tagasi</string>
     <string name="action_undo">Võta tagasi</string>
     <string name="action_cancel">Loobu</string>
+    <string name="open_map">Ava kaardil</string>
+    <string name="open_map_of">Ava kaardil: %1$s</string>
+    <string name="no_map_app">Telefonist ei leitud kaardirakendust.</string>
     <string name="morse_code">Morsekood</string>
     <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Sõnum</string>

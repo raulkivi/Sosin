@@ -26,6 +26,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import io.github.raulkivi.sosin.core.LocationText
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.raulkivi.sosin.R
@@ -165,6 +168,17 @@ private fun HistoryRow(entry: HistoryEntry, time: String, onUse: () -> Unit, onD
                 },
             )
             Text(entry.text, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        }
+        val position = remember(entry.text) { LocationText.find(entry.text) }
+        if (position != null) {
+            val context = LocalContext.current
+            IconButton(onClick = { openInMap(context, position) }) {
+                Icon(
+                    Icons.Filled.LocationOn,
+                    contentDescription = stringResource(R.string.open_map_of, entry.text),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         IconButton(onClick = onDelete) {
             Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_delete, entry.text), tint = MaterialTheme.colorScheme.onSurfaceVariant)
