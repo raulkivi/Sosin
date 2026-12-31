@@ -4,6 +4,7 @@ import io.github.raulkivi.sosin.core.Alphabets
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseTiming
 import io.github.raulkivi.sosin.core.SignalScheduler
+import io.github.raulkivi.sosin.history.Direction
 import io.github.raulkivi.sosin.receive.LevelSample
 import io.github.raulkivi.sosin.receive.LevelSource
 import io.github.raulkivi.sosin.receive.ReceiveSource
@@ -34,7 +35,8 @@ class ReceiveViewModelTest {
         override fun levels(): Flow<LevelSample> = microphoneLevels
     }
     private val settings = FakeSettingsRepository()
-    private val vm by lazy { ReceiveViewModel(codec, microphone, settings.settings) }
+    private val history = FakeMessageRecorder()
+    private val vm by lazy { ReceiveViewModel(codec, microphone, settings.settings, history) }
 
     /** Level samples every 10 ms for [text] sent at [wpm], surrounded by silence. */
     private fun samplesFor(text: String, wpm: Int = 12): List<LevelSample> {
@@ -82,6 +84,23 @@ class ReceiveViewModelTest {
         assertEquals(0, microphoneLevels.subscriptionCount.value)
         samplesFor("tere").forEach { vm.onCameraLevel(it) }
         assertEquals("TERE", vm.state.value.text)
+    }
+
+    @Test
+    fun `camera source decodes a light that is only a little brighter than its background`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        samplesFor("tere").forEach { vm.onCameraLevel(it.copy(level = if (it.level > 0) 0.62 else 0.5)) }
+        assertEquals("TERE", vm.state.value.text)
+    }
+
+    @Test
+    fun `camera source treats brightness changes smaller than the tracker reports as noise`() = runTest {
+        vm.selectSource(ReceiveSource.CAMERA)
+        vm.start()
+        samplesFor("tere").forEach { vm.onCameraLevel(it.copy(level = if (it.level > 0) 0.26 else 0.2)) }
+        assertEquals("", vm.state.value.text)
+        assertFalse(vm.state.value.signalOn)
     }
 
     @Test
@@ -186,5 +205,73 @@ class ReceiveViewModelTest {
         vm.start()
         vm.onCameraLevel(LevelSample(0, 0.5))
         assertNull(vm.state.value.detectedToneHz)
+    }
+
+    private fun later(samples: List<LevelSample>, byMs: Long = 60_000) = samples.map { it.copy(timestampMs = it.timestampMs + byMs) }
+
+    @Test
+    fun `a received message is saved to the history when listening stops`() = runTest {
+        vm.start()
+        samplesFor("sos").forEach { microphoneLevels.emit(it) }
+        assertEquals(emptyList<String>(), history.texts(Direction.RECEIVED))
+        vm.stop()
+        assertEquals(listOf("SOS"), history.texts(Direction.RECEIVED))
+        assertEquals(emptyList<String>(), history.texts(Direction.SENT))
+    }
+
+    @Test
+    fun `nothing is saved when nothing was received`() = runTest {
+        vm.start()
+        vm.stop()
+        vm.clear()
+        vm.selectSource(ReceiveSource.CAMERA)
+        assertEquals(emptyList<String>(), history.texts(Direction.RECEIVED))
+    }
+
+    @Test
+    fun `the same session is saved only once`() = runTest {
+        vm.start()
+        samplesFor("sos").forEach { microphoneLevels.emit(it) }
+        vm.stop()
+        vm.stop() // the app shell stops listening on every tab change
+        vm.clear()
+        vm.selectSource(ReceiveSource.CAMERA)
+        assertEquals(listOf("SOS"), history.texts(Direction.RECEIVED))
+    }
+
+    @Test
+    fun `a session that continues replaces its history entry`() = runTest {
+        vm.start()
+        samplesFor("sos").forEach { microphoneLevels.emit(it) }
+        vm.stop()
+        vm.start()
+        later(samplesFor("tere")).forEach { microphoneLevels.emit(it) }
+        vm.stop()
+        assertEquals(listOf("SOS TERE"), history.texts(Direction.RECEIVED))
+    }
+
+    @Test
+    fun `clear saves what was received and starts a new session`() = runTest {
+        vm.start()
+        samplesFor("sos").forEach { microphoneLevels.emit(it) }
+        vm.clear()
+        assertEquals(listOf("SOS"), history.texts(Direction.RECEIVED))
+
+        later(samplesFor("sos")).forEach { microphoneLevels.emit(it) }
+        vm.stop()
+        assertEquals(listOf("SOS", "SOS"), history.texts(Direction.RECEIVED))
+    }
+
+    @Test
+    fun `switching the source saves what was received`() = runTest {
+        vm.start()
+        samplesFor("tere").forEach { microphoneLevels.emit(it) }
+        vm.selectSource(ReceiveSource.CAMERA)
+        assertEquals(listOf("TERE"), history.texts(Direction.RECEIVED))
+
+        vm.start()
+        later(samplesFor("tere")).forEach { vm.onCameraLevel(it) }
+        vm.selectSource(ReceiveSource.MICROPHONE)
+        assertEquals(listOf("TERE", "TERE"), history.texts(Direction.RECEIVED))
     }
 }

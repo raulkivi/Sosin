@@ -12,7 +12,9 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 |---|---|
 | **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
 | **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
-| **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
+| **Receive by light** | Point the back camera at the flashing light. The app finds the light anywhere in the picture, marks it with a circle and decodes its flashes. |
+| **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
+| **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
 | **Signal meter** | While listening, a bar shows the signal level and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
 | **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
 
@@ -25,15 +27,15 @@ letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`-
 
 1. **Phone A – Receive tab:** pick *Microphone* or *Camera*, tap **Listen** and grant the permission.
 2. **Phone B – Send tab:** type the message, choose the channels, tap **Send**.
-3. Phone A shows the dots and dashes and the decoded text. **Clear** starts over.
+3. Phone A shows the dots and dashes and the decoded text. **Clear** starts over. **Stop** or **Clear** saves the text to the History tab.
 
 Tips:
 
 - Sound: keep the phones within a metre or two and turn media volume up. *Play test tone* in Settings lets you hear how loud it is.
 - Watch the signal meter: the bar should jump past the line on every dot and dash and fall well below it in between.
-- Light: hold the receiving phone still, keep the light in the middle of the picture, and prefer
-  a dim room and a slower speed (5–10 wpm). The camera's auto-exposure works against sudden
-  brightness changes, so light is less reliable than sound.
+- Light: tap **Listen** a moment before the other phone starts sending (the camera first fixes its
+  exposure), hold the receiving phone still and prefer a slower speed (5–10 wpm). The light can be
+  anywhere in the picture; a circle appears on it once its flashing has been noticed.
 
 ## Build and install
 
@@ -60,9 +62,9 @@ Documentation lives in `docs/`:
 
 ## Status and known limits
 
-- Unit tests cover the Morse logic and the view models, including end-to-end tests that
+- Unit tests cover the Morse logic, the view models and the message history, including end-to-end tests that
   synthesize noisy audio and decode it again. The hardware classes (flashlight, speaker,
-  vibration, microphone, camera) are thin adapters and have **not yet been tried on a real phone**.
+  vibration, microphone, camera) and the preferences storage are thin adapters and have **not yet been tried on a real phone**.
 - A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
   the sender's speed; the receiver then assumes its own speed setting.
 - Text input only; there is no on-screen telegraph key.

@@ -37,6 +37,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.raulkivi.sosin.core.Alphabets
 import io.github.raulkivi.sosin.core.MorseCodec
+import io.github.raulkivi.sosin.history.HistoryRepository
+import io.github.raulkivi.sosin.history.HistoryViewModel
+import io.github.raulkivi.sosin.history.QuickMessagesViewModel
+import io.github.raulkivi.sosin.history.SharedPreferencesTextStorage
+import io.github.raulkivi.sosin.history.StoredHistoryRepository
+import io.github.raulkivi.sosin.history.StoredQuickMessageRepository
 import io.github.raulkivi.sosin.receive.MicrophoneLevelSource
 import io.github.raulkivi.sosin.receive.ReceiveViewModel
 import io.github.raulkivi.sosin.send.Channel
@@ -47,6 +53,7 @@ import io.github.raulkivi.sosin.send.VibrationTransmitter
 import io.github.raulkivi.sosin.settings.SettingsRepository
 import io.github.raulkivi.sosin.settings.SettingsViewModel
 import io.github.raulkivi.sosin.settings.SharedPreferencesSettingsRepository
+import io.github.raulkivi.sosin.ui.HistoryScreen
 import io.github.raulkivi.sosin.ui.ReceiveScreen
 import io.github.raulkivi.sosin.ui.SendScreen
 import io.github.raulkivi.sosin.ui.SettingsScreen
@@ -60,6 +67,10 @@ class MainActivity : ComponentActivity() {
             SharedPreferencesSettingsRepository(applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE))
         }
         val toneHz = { settingsRepository.settings.value.toneHz.toDouble() }
+        val messages by lazy { applicationContext.getSharedPreferences("messages", Context.MODE_PRIVATE) }
+        val historyRepository: HistoryRepository by lazy {
+            StoredHistoryRepository(SharedPreferencesTextStorage(messages, "history"), System::currentTimeMillis)
+        }
         initializer {
             SendViewModel(
                 codec,
@@ -71,10 +82,13 @@ class MainActivity : ComponentActivity() {
                     ),
                 ),
                 settingsRepository.settings,
+                historyRepository,
             )
         }
-        initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings) }
+        initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings, historyRepository) }
         initializer { SettingsViewModel(settingsRepository, ToneTransmitter(toneHz)) }
+        initializer { HistoryViewModel(historyRepository) }
+        initializer { QuickMessagesViewModel(StoredQuickMessageRepository(SharedPreferencesTextStorage(messages, "quick_messages"))) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +100,8 @@ class MainActivity : ComponentActivity() {
                     sendViewModel = viewModel(factory = viewModelFactory),
                     receiveViewModel = viewModel(factory = viewModelFactory),
                     settingsViewModel = viewModel(factory = viewModelFactory),
+                    historyViewModel = viewModel(factory = viewModelFactory),
+                    quickMessagesViewModel = viewModel(factory = viewModelFactory),
                 )
             }
         }
@@ -104,6 +120,7 @@ private fun SosinTheme(content: @Composable () -> Unit) {
 private enum class Tab(val label: String, val symbol: String) {
     SEND("Send", "·–"),
     RECEIVE("Receive", "–·"),
+    HISTORY("History", "≡"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,6 +129,8 @@ private fun SosinApp(
     sendViewModel: SendViewModel,
     receiveViewModel: ReceiveViewModel,
     settingsViewModel: SettingsViewModel,
+    historyViewModel: HistoryViewModel,
+    quickMessagesViewModel: QuickMessagesViewModel,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.SEND) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -120,11 +139,19 @@ private fun SosinApp(
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val testTone by settingsViewModel.testTone.collectAsStateWithLifecycle()
     val signalMeter = receiveViewModel.meter.collectAsStateWithLifecycle() // read only where it is drawn
+    val history by historyViewModel.entries.collectAsStateWithLifecycle()
+    val quickMessages by quickMessagesViewModel.messages.collectAsStateWithLifecycle()
 
     fun select(newTab: Tab) {
         // The flashlight and the camera cannot be used at once, and hearing our own beeps is pointless.
-        if (newTab == Tab.SEND) receiveViewModel.stop() else sendViewModel.stop()
+        if (newTab != Tab.RECEIVE) receiveViewModel.stop()
+        if (newTab != Tab.SEND) sendViewModel.stop()
         tab = newTab
+    }
+
+    fun useMessage(text: String) {
+        sendViewModel.onTextChange(text)
+        select(Tab.SEND)
     }
 
     fun openSettings() {
@@ -191,6 +218,16 @@ private fun SosinApp(
                 onToggleChannel = sendViewModel::toggleChannel,
                 onSend = sendViewModel::send,
                 onStop = sendViewModel::stop,
+                quickMessages = quickMessages,
+                onAddQuickMessage = quickMessagesViewModel::add,
+                onRemoveQuickMessage = quickMessagesViewModel::remove,
+                modifier = Modifier.padding(padding),
+            )
+            tab == Tab.HISTORY -> HistoryScreen(
+                entries = history,
+                onUse = { useMessage(it.text) },
+                onDelete = historyViewModel::delete,
+                onClear = historyViewModel::clear,
                 modifier = Modifier.padding(padding),
             )
             else -> ReceiveScreen(

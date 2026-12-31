@@ -3,6 +3,7 @@ package io.github.raulkivi.sosin
 import io.github.raulkivi.sosin.core.Alphabets
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.Signal
+import io.github.raulkivi.sosin.history.Direction
 import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.MorseTransmitter
 import io.github.raulkivi.sosin.send.SendViewModel
@@ -46,9 +47,10 @@ class SendViewModelTest {
     private val sound = FakeTransmitter()
     private val vibration = FakeTransmitter()
     private val settings = FakeSettingsRepository()
+    private val history = FakeMessageRecorder()
     private fun viewModel(transmitters: Map<Channel, MorseTransmitter> = mapOf(
         Channel.TORCH to torch, Channel.SOUND to sound, Channel.VIBRATION to vibration,
-    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters, settings.settings)
+    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters, settings.settings, history)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -124,5 +126,42 @@ class SendViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.sending)
         assertEquals("no flash", vm.state.value.error)
+    }
+
+    @Test
+    fun `a message is saved to the history as sent when its transmission starts`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onTextChange("sos sos sos")
+        vm.send()
+        assertEquals(listOf("sos sos sos"), history.texts(Direction.SENT))
+        advanceTimeBy(500)
+        vm.stop() // a stopped transmission was still sent
+        advanceUntilIdle()
+        assertEquals(listOf("sos sos sos"), history.texts(Direction.SENT))
+        assertEquals(emptyList<String>(), history.texts(Direction.RECEIVED))
+    }
+
+    @Test
+    fun `every transmission is saved, also of the same text`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onTextChange("e")
+        vm.send()
+        advanceUntilIdle()
+        vm.send()
+        advanceUntilIdle()
+        assertEquals(listOf("e", "e"), history.texts(Direction.SENT))
+    }
+
+    @Test
+    fun `nothing is saved when nothing can be sent`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.send() // empty
+        vm.onTextChange("€") // no Morse code at all
+        vm.send()
+        vm.onTextChange("sos")
+        vm.send()
+        vm.send() // already sending
+        advanceUntilIdle()
+        assertEquals(listOf("sos"), history.texts(Direction.SENT))
     }
 }

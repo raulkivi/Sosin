@@ -32,8 +32,8 @@ On/off → Morse:
 | Speed (unit) estimation | [`SignalDecoder.estimateUnit`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L48) |
 | Classifying marks and gaps | [`SignalDecoder.decode`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L15), thresholds in its [companion](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L66) |
 | Pipeline levels → text | [`MorseReceiver`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L16), result type [`Reception`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L7) |
-| Expected unit from the speed setting | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L96) |
-| Detector sensitivity per sensor | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L141) |
+| Expected unit from the speed setting | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L107) |
+| Detector sensitivity per sensor | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L165) |
 
 ## Tests
 

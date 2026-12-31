@@ -10,6 +10,8 @@ import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseReceiver
 import io.github.raulkivi.sosin.core.MorseTiming
 import io.github.raulkivi.sosin.core.Reception
+import io.github.raulkivi.sosin.history.Direction
+import io.github.raulkivi.sosin.history.MessageRecorder
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,7 @@ class ReceiveViewModel(
     private val codec: MorseCodec,
     private val microphone: LevelSource,
     private val settings: StateFlow<MorseSettings>,
+    private val history: MessageRecorder,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReceiveUiState())
     val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
@@ -55,9 +58,14 @@ class ReceiveViewModel(
     private var receiver = newReceiver(ReceiveSource.MICROPHONE)
     private var job: Job? = null
 
+    /** The text of the current session that is already in the history, and its entry. */
+    private var savedText = ""
+    private var savedEntryId: Long? = null
+
     fun selectSource(source: ReceiveSource) {
         if (source == _state.value.source) return
         stop()
+        startNewSession()
         synchronized(lock) { receiver = newReceiver(source) }
         _state.value = ReceiveUiState(source = source)
         resetMeter()
@@ -79,9 +87,12 @@ class ReceiveViewModel(
         job = null
         _state.update { it.copy(listening = false, signalOn = false, detectedToneHz = null) }
         resetMeter()
+        saveToHistory()
     }
 
     fun clear() {
+        saveToHistory()
+        startNewSession()
         synchronized(lock) { receiver.reset() }
         _state.update { it.copy(morse = "", text = "", signalOn = false) }
         resetMeter()
@@ -138,13 +149,26 @@ class ReceiveViewModel(
         ReceiveSource.CAMERA -> LinearLevelScale
     }
 
+    /** Saves the received text once; if the session continued, its earlier entry is replaced. */
+    private fun saveToHistory() {
+        val text = _state.value.text.trim()
+        if (text.isEmpty() || text == savedText) return
+        savedEntryId = history.record(Direction.RECEIVED, text, replaces = savedEntryId)
+        savedText = text
+    }
+
+    private fun startNewSession() {
+        savedText = ""
+        savedEntryId = null
+    }
+
     private fun newReceiver(source: ReceiveSource) = MorseReceiver(
         codec,
         when (source) {
             // A beep stands far above the narrow-band noise floor.
             ReceiveSource.MICROPHONE -> EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
-            // A distant flashlight changes average brightness only modestly.
-            ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.15, minAbsoluteRange = 0.04)
+            // The tracked spot only reports a light that changed by 0.1; less than that is sensor noise.
+            ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.2, minAbsoluteRange = 0.08)
         },
     )
 

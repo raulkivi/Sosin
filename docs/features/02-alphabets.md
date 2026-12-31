@@ -20,7 +20,7 @@ The app knows the International Morse alphabet and the Estonian letters Ä Ö Ü
 | Combining alphabets | [`CompositeAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L19) |
 | International table | [`Alphabets.international`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L26) |
 | Estonian table | [`Alphabets.estonian`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L46) |
-| The combination the app uses | [`Alphabets.internationalWithEstonian`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L52), chosen in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
+| The combination the app uses | [`Alphabets.internationalWithEstonian`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L52), chosen in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
 
 ## Tests
 
