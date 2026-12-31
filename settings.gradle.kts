@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Sosin"
-include(":core")
+include(":core", ":app")

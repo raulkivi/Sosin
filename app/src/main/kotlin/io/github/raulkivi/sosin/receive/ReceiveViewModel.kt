@@ -1,0 +1,101 @@
+package io.github.raulkivi.sosin.receive
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.raulkivi.sosin.core.EdgeDetector
+import io.github.raulkivi.sosin.core.MorseCodec
+import io.github.raulkivi.sosin.core.MorseReceiver
+import io.github.raulkivi.sosin.core.MorseTiming
+import io.github.raulkivi.sosin.send.SendUiState
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class ReceiveSource { MICROPHONE, CAMERA }
+
+data class ReceiveUiState(
+    val source: ReceiveSource = ReceiveSource.MICROPHONE,
+    val listening: Boolean = false,
+    val morse: String = "",
+    val text: String = "",
+    val signalOn: Boolean = false,
+)
+
+/**
+ * Decodes incoming Morse. Microphone levels are pulled from [microphone] while listening;
+ * camera levels are pushed in through [onCameraLevel] by the camera preview.
+ */
+class ReceiveViewModel(
+    private val codec: MorseCodec,
+    private val microphone: LevelSource,
+) : ViewModel() {
+    private val _state = MutableStateFlow(ReceiveUiState())
+    val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
+
+    private val lock = Any()
+    private var receiver = newReceiver(ReceiveSource.MICROPHONE)
+    private var job: Job? = null
+
+    fun selectSource(source: ReceiveSource) {
+        if (source == _state.value.source) return
+        stop()
+        synchronized(lock) { receiver = newReceiver(source) }
+        _state.value = ReceiveUiState(source = source)
+    }
+
+    fun start() {
+        if (_state.value.listening) return
+        _state.update { it.copy(listening = true) }
+        if (_state.value.source == ReceiveSource.MICROPHONE) {
+            job = viewModelScope.launch {
+                // A microphone that cannot be opened simply ends listening.
+                microphone.levels().catch { stop() }.collect(::accept)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+        _state.update { it.copy(listening = false, signalOn = false) }
+    }
+
+    fun clear() {
+        synchronized(lock) { receiver.reset() }
+        _state.update { it.copy(morse = "", text = "", signalOn = false) }
+    }
+
+    /** Called from the camera analysis thread. */
+    fun onCameraLevel(sample: LevelSample) {
+        val current = _state.value
+        if (current.listening && current.source == ReceiveSource.CAMERA) accept(sample)
+    }
+
+    private fun accept(sample: LevelSample) {
+        val reception = synchronized(lock) {
+            receiver.accept(sample.timestampMs, sample.level)
+            receiver.snapshot(sample.timestampMs, FALLBACK_UNIT_MS)
+        }
+        _state.update {
+            if (it.listening) it.copy(morse = reception.morse, text = reception.text, signalOn = reception.signalOn) else it
+        }
+    }
+
+    private fun newReceiver(source: ReceiveSource) = MorseReceiver(
+        codec,
+        when (source) {
+            // A beep stands far above the narrow-band noise floor.
+            ReceiveSource.MICROPHONE -> EdgeDetector(minContrastRatio = 3.0, minAbsoluteRange = 0.01)
+            // A distant flashlight changes average brightness only modestly.
+            ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.15, minAbsoluteRange = 0.04)
+        },
+    )
+
+    private companion object {
+        val FALLBACK_UNIT_MS = MorseTiming.fromWpm(SendUiState.DEFAULT_WPM).unitMs
+    }
+}
