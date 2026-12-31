@@ -231,8 +231,12 @@ fun SendScreen(
 @Composable
 private fun SosButton(onClick: () -> Unit, enabled: Boolean) {
     val description = stringResource(R.string.sos_description)
+    val haptics = LocalHaptics.current
     Surface(
-        onClick = onClick,
+        onClick = {
+            haptics.tick()
+            onClick()
+        },
         enabled = enabled,
         shape = RoundedCornerShape(CARD_CORNER),
         color = MaterialTheme.colorScheme.errorContainer,

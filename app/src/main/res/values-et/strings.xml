@@ -13,7 +13,6 @@
     <string name="open_map_of">Ava kaardil: %1$s</string>
     <string name="no_map_app">Telefonist ei leitud kaardirakendust.</string>
     <string name="morse_marks_description">Morsekood: %1$s</string>
-    <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Sõnum</string>
     <string name="send_message_placeholder">Kirjuta sõnum</string>
     <string name="send_unsupported">Morsekood puudub: %1$s (jäetakse vahele)</string>
@@ -54,9 +53,9 @@
     <string name="receive_signal_title">Signaal</string>
     <string name="receive_with">Vastuvõtuviis</string>
     <string name="receive_camera_description">Loeb vilkuvat tuld tagakaameraga.</string>
-    <string name="receive_tone_auto">Toon leitakse automaatselt (%1$s), alustades sagedusest %2$d Hz (muuda seadetes)</string>
-    <string name="receive_tone_listening">Kuulan sagedusel %1$d Hz; muu sagedusega toon (%2$s) leitakse automaatselt</string>
-    <string name="receive_tone_found">Leitud toon sagedusel %1$d Hz (sinu seade on %2$d Hz)</string>
+    <string name="receive_tone_auto">Saatja toon leitakse automaatselt.</string>
+    <string name="receive_tone_listening">Kuulan tooni, alustades sagedusest %1$d Hz.</string>
+    <string name="receive_tone_found">Leitud toon sagedusel %1$d Hz.</string>
     <string name="signal_on">Signaal</string>
     <string name="signal_waiting">Ootan</string>
     <string name="meter_description">Signaali taseme näidik</string>

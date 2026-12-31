@@ -37,7 +37,7 @@ Automatic tone frequency (microphone only):
 - The lock does not move in the middle of a message: every block in which the locked frequency stood out
   protects the lock for 10 further blocks, up to 3 seconds. One dot therefore protects the lock for
   10 units, longer than a word gap (7 units), at any speed. A false lock caused by a short noise is given up equally quickly.
-- The Receive tab shows the frequency in use: the configured one before listening, the locked one while listening.
+- The Receive tab says in plain words that the tone is found automatically; while listening it names the frequency it is locked on.
 - The camera is not affected.
 
 Test tone (Settings):
@@ -60,7 +60,7 @@ Test tone (Settings):
 | Scale per source | [`ReceiveViewModel.meterScale`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L151), [`MICROPHONE_SCALE`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L182) |
 | Keeping the recent levels | [`LevelHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelHistory.kt#L7) |
 | Drawing the bars and the threshold line | [`SignalMeterBar`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SignalMeterBar.kt#L38), placed by [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L65) |
-| Handing the meter to the screen without recomposing it | [`signalMeter` in `SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L73) |
+| Handing the meter to the screen without recomposing it | [`signalMeter` in `SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L82) |
 | Choosing the frequency that carries the signal (lock, hold, delay) | [`ToneFrequencyTracker`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L18): [`accept`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L49), [`track`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L59), [`outstanding`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L83) |
 | Measuring all frequencies of a block | [`ToneAnalyzer.analyze`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L28), result [`ToneLevel`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L4) |
 | Supported frequencies | [`MorseSettings.TONE_FREQUENCIES`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L36) |
@@ -70,7 +70,7 @@ Test tone (Settings):
 | Frequency text on the Receive tab | [`toneDescription`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L194) |
 | Test tone logic and state | [`SettingsViewModel.playTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L36), [`stopTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L53), [`TestToneUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L16), pattern [`TEST_PATTERN`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L63) |
 | Test tone button, stopping when the screen is left | [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L75), [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L31) |
-| Giving the settings screen a tone transmitter | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
+| Giving the settings screen a tone transmitter | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L48) |
 
 `SettingsViewModel` depends on the [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) abstraction, not on
 [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39); the frequency is read by the transmitter itself when it starts.

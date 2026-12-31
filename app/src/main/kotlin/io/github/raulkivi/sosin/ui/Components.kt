@@ -133,16 +133,31 @@ fun SectionCard(
 /** The one main action of a screen, in amber; [icon] follows the text. */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null) {
-    Button(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(CONTROL_CORNER), modifier = modifier.heightIn(min = ACTION_HEIGHT)) {
+    val haptics = LocalHaptics.current
+    Button(
+        onClick = {
+            haptics.tick()
+            onClick()
+        },
+        enabled = enabled,
+        shape = RoundedCornerShape(CONTROL_CORNER),
+        // The same amber in light and dark mode: the main action looks the same everywhere.
+        colors = ButtonDefaults.buttonColors(containerColor = SignalColors.Amber, contentColor = SignalColors.OnAmber),
+        modifier = modifier.heightIn(min = ACTION_HEIGHT),
+    ) {
         ActionLabel(text, trailing = icon)
     }
 }
 
-/** Ends what is going on (sending, listening). White, so that it cannot be taken for the amber action that started it. */
+/** Ends what is going on (sending, listening). In the text colour, so that it cannot be taken for the amber action that started it. */
 @Composable
 fun StopButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHaptics.current
     Button(
-        onClick = onClick,
+        onClick = {
+            haptics.tick()
+            onClick()
+        },
         shape = RoundedCornerShape(CONTROL_CORNER),
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onSurface, contentColor = MaterialTheme.colorScheme.surface),
         modifier = modifier.heightIn(min = ACTION_HEIGHT),

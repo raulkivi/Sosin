@@ -1,5 +1,8 @@
 <resources>
-    <!-- "Night", the background of the app and of its icon. -->
+    <!-- "Night": the background of the app in dark mode and of its icon. -->
     <color name="night">#0B0F14</color>
+    <!-- "Day": the background of the app in light mode. -->
+    <color name="day">#F2F4F7</color>
+    <color name="window_background">@color/day</color>
     <color name="ic_launcher_background">@color/night</color>
 </resources>

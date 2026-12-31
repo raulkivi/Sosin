@@ -192,11 +192,10 @@ private fun ListeningDot() {
 
 @Composable
 private fun toneDescription(detectedHz: Int?, configuredHz: Int): String {
-    val range = stringResource(R.string.tone_range, MorseSettings.TONE_HZ_RANGE.first, MorseSettings.TONE_HZ_RANGE.last)
     return when (detectedHz) {
-        null -> stringResource(R.string.receive_tone_auto, range, configuredHz)
-        configuredHz -> stringResource(R.string.receive_tone_listening, detectedHz, range)
-        else -> stringResource(R.string.receive_tone_found, detectedHz, configuredHz)
+        null -> stringResource(R.string.receive_tone_auto)
+        configuredHz -> stringResource(R.string.receive_tone_listening, detectedHz)
+        else -> stringResource(R.string.receive_tone_found, detectedHz)
     }
 }
 

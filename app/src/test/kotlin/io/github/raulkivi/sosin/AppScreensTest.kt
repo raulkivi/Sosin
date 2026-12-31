@@ -22,6 +22,10 @@ import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.MorseTransmitter
 import io.github.raulkivi.sosin.send.SendViewModel
 import io.github.raulkivi.sosin.settings.SettingsViewModel
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
+import io.github.raulkivi.sosin.ui.Haptics
+import io.github.raulkivi.sosin.ui.LocalHaptics
 import io.github.raulkivi.sosin.ui.SosinApp
 import io.github.raulkivi.sosin.ui.SosinTheme
 import kotlinx.coroutines.awaitCancellation
@@ -60,6 +64,9 @@ class AppScreensTest {
     /** A transmission that goes on until it is stopped. */
     private val endless = MorseTransmitter { awaitCancellation() }
 
+    /** How often the app asked the phone for a short tick. */
+    private var ticks = 0
+
     private fun showApp() {
         val transmitters = Channel.entries.associateWith { endless }
         val send = SendViewModel(codec, transmitters, settings.settings, history, LocationSource { GeoPosition(59.43696, 24.75353) })
@@ -68,7 +75,9 @@ class AppScreensTest {
         val historyViewModel = HistoryViewModel(history)
         val quickMessages = QuickMessagesViewModel(StoredQuickMessageRepository(FakeTextStorage()))
         compose.setContent {
-            SosinTheme { SosinApp(send, receive, settingsViewModel, historyViewModel, quickMessages) }
+            CompositionLocalProvider(LocalHaptics provides Haptics { ticks++ }) {
+                SosinTheme { SosinApp(send, receive, settingsViewModel, historyViewModel, quickMessages) }
+            }
         }
     }
 
@@ -227,8 +236,56 @@ class AppScreensTest {
         showApp()
         compose.onNodeWithContentDescription("Message").performTextInput("Tere")
         picture("dark-send")
+        compose.onNodeWithText("Receive").performClick()
+        picture("dark-receive")
         compose.onNodeWithText("History").performClick()
         picture("dark-history")
+        compose.onNodeWithContentDescription("Settings").performClick()
+        picture("dark-settings")
+    }
+
+    @Test
+    fun `the main actions give a short tick, lesser ones do not`() {
+        history.record(Direction.SENT, "TERE")
+        showApp()
+        compose.onNodeWithContentDescription("Send SOS now").performClick()
+        assertEquals(1, ticks)
+        compose.onNodeWithText("Stop sending").performClick()
+        assertEquals(2, ticks)
+        compose.onNodeWithText("Vibration").performClick()
+        assertEquals("choosing a channel is not a main action", 2, ticks)
+        compose.onNodeWithContentDescription("Message").performTextInput("Tere")
+        sendButton().performClick()
+        assertEquals(3, ticks)
+
+        compose.onNodeWithText("Receive").performClick()
+        assertEquals("changing tabs is not a main action", 3, ticks)
+
+        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithContentDescription("Delete TERE").performClick()
+        compose.onNodeWithText("Undo").performClick()
+        assertEquals(4, ticks)
+    }
+
+    @Test
+    fun `before listening the receive screen explains the tone in plain words`() {
+        showApp()
+        compose.onNodeWithText("Receive").performClick()
+        compose.onNodeWithText("The sender's tone is found automatically.").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w900dp-h800dp-xhdpi")
+    fun `a wide window shows the history next to the send screen, and a tap there fills the message`() {
+        history.record(Direction.RECEIVED, "TULEN")
+        showApp()
+        compose.onNodeWithText("Send with").assertIsDisplayed()
+        compose.onNodeWithText("TULEN").assertIsDisplayed()
+        picture("wide-send")
+
+        compose.onNodeWithText("TULEN").performClick()
+        compose.onNodeWithText("5 / 250").assertExists()
+        compose.onNodeWithText("Send with").assertIsDisplayed()
     }
 
     @Test
@@ -260,10 +317,17 @@ class AppScreensTest {
 
     @Test
     @Config(qualifiers = "w780dp-h360dp-xxhdpi")
-    fun `a phone on its side keeps the content and the action visible`() {
+    fun `a phone on its side has the tabs at the side, so the message and the action are visible`() {
         showApp()
-        sendButton().assertExists()
+        sendButton().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Send SOS now").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Message").assertIsDisplayed()
         picture("landscape-send")
+
+        compose.onNodeWithText("Receive").performClick()
+        compose.onNodeWithText("Listen").assertIsDisplayed()
+        compose.onNodeWithText("Nothing received yet").assertIsDisplayed()
+        picture("landscape-receive")
     }
 
     /** The Send button, as opposed to the Send tab and the screen title. */
