@@ -5,7 +5,7 @@ features 01–16. Method: data-flow review of the source, manifest, build files 
 with threats enumerated per STRIDE category. Nothing here was tested on a physical device.
 
 **Result:** no critical findings; four high findings, all fixed in the change that added this
-document; five medium and four low findings remain open and are listed with a recommendation.
+document; six medium and four low findings remain open and are listed with a recommendation.
 
 ## What is protected
 
@@ -30,11 +30,11 @@ document; five medium and four low findings remain open and are listed with a re
 
 Facts that shape the analysis (checked in the code):
 
-- The app requests only `CAMERA`, `RECORD_AUDIO` and `VIBRATE`
+- The app requests only `CAMERA`, `RECORD_AUDIO`, `VIBRATE` and the two location permissions
   ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L4)). It has **no `INTERNET` permission**, so
   no data can leave the device over the network.
 - The only exported component is the launcher activity
-  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L23)); it accepts no intent data. The only intent the app sends opens its own page in the system settings. There are no
+  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L27)); it accepts no intent data. The only intent the app sends opens its own page in the system settings. There are no
   services, receivers, providers, deep links, WebViews, native code of its own or logging calls.
 - Audio and camera frames are reduced to one brightness/loudness number per block and discarded; they are never
   written to storage.
@@ -77,6 +77,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 | T-11 | Information disclosure | Sent messages are observable by everyone nearby | Low | Open (inherent) |
 | T-12 | Information disclosure | Messages visible in the recent-apps thumbnail and screenshots | Low | Open |
 | T-13 | Denial of service | A transmission (torch, sound, vibration) continues after the app leaves the screen | Low | Open (by design) |
+| T-14 | Information disclosure | The phone's position is sent openly and kept in the history | Medium | Open (by design, mitigated) |
 
 ### T-01 Receiver resource exhaustion — High, fixed
 
@@ -95,8 +96,8 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
   before playback (about 88 kB per second of signal), and it is re-encoded on every keystroke, so a pasted long
   text made the app unresponsive and crashed it with an out-of-memory error on Send. Text can also arrive in the
   field from a history entry, so the crash could be prepared by a received message.
-- **Fix:** [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L46) cuts the text at
-  [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L32) (250 characters, matching what a receiver keeps); the Send screen shows the limit.
+- **Fix:** [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L57) cuts the text at
+  [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) (250 characters, matching what a receiver keeps); the Send screen shows the limit.
   Every path into the field (typing, quick message, history) goes through this function.
 - **Test:** `SendViewModelTest` – `a message longer than the limit is cut so it cannot exhaust memory when sent`.
 - **Residual:** 250 characters at the slowest speed (5 wpm) is about 10 minutes and roughly 50 MB of audio, and half
@@ -108,7 +109,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
   into device-to-device transfer, where it is outside the user's control and outside this app's protection.
 - **Fix:** [`data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml) excludes the
   `messages` preferences file from both cloud backup and device transfer; it is referenced from
-  [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L15). Settings (speed, tone) are not sensitive and
+  [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L19). Settings (speed, tone) are not sensitive and
   are still backed up.
 - **Test:** none automated (manifest configuration); Android lint no longer reports `DataExtractionRules`.
 - **Residual:** history does not move to a new phone.
@@ -118,7 +119,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 - **Threat:** listening was tied to the view model, not to the screen. After pressing Home or switching apps the
   microphone recording kept running until the system intervened, which the user does not expect from a tool that
   shows what it hears.
-- **Fix:** [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L71) stops listening whenever the app leaves the screen
+- **Fix:** [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L74) stops listening whenever the app leaves the screen
   (not on rotation). The camera was already bound to the screen's lifecycle. Stopping also saves the received
   text to the history.
 - **Test:** none automated for the activity hook; `ReceiveViewModel.stop` itself is covered by `ReceiveViewModelTest`.
@@ -136,6 +137,15 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 | T-11 | Purpose of the app | Do not send secrets; say so in the user documentation. |
 | T-12 | Usability trade-off | Set `FLAG_SECURE` on the window if messages should not appear in screenshots or the app switcher. |
 | T-13 | A started SOS should keep going with the screen off | Revisit if unexpected sound or light in the pocket becomes a problem. |
+
+### T-14 Location — Medium, open by design
+
+- **Threat:** a message with the position tells everyone who can see or hear the signal where the sender is, and the
+  position stays in the history of both phones.
+- **Mitigations in place:** the position is read only when the user taps "Add my location" (never in the background,
+  no tracking), it is visible in the message before sending and can be deleted, the permission is asked at that
+  moment, and the history is excluded from backup and device transfer (T-03).
+- **Residual:** inherent to sending a position over an open channel. Do not send it where that matters.
 
 ## Checked and found adequate
 

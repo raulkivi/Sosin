@@ -24,6 +24,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import kotlinx.coroutines.test.runCurrent
+import io.github.raulkivi.sosin.send.LocationProblem
+import io.github.raulkivi.sosin.location.LocationSource
+import io.github.raulkivi.sosin.core.GeoPosition
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SendViewModelTest {
@@ -51,7 +55,129 @@ class SendViewModelTest {
     private val history = FakeMessageRecorder()
     private fun viewModel(transmitters: Map<Channel, MorseTransmitter> = mapOf(
         Channel.TORCH to torch, Channel.SOUND to sound, Channel.VIBRATION to vibration,
-    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters, settings.settings, history)
+    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters, settings.settings, history, location)
+
+    /** Answers when the test lets it, with [position]. */
+    private class FakeLocation : LocationSource {
+        var position: GeoPosition? = GeoPosition(59.43696, 24.75353)
+        var failure: Exception? = null
+        var delayMs = 0L
+        var requests = 0
+
+        override suspend fun current(): GeoPosition? {
+            requests++
+            delay(delayMs)
+            failure?.let { throw it }
+            return position
+        }
+    }
+
+    private val location = FakeLocation()
+
+    @Test
+    fun `adding the location puts the position into an empty message`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals("N59.4370 E24.7535", vm.state.value.text)
+        assertEquals(false, vm.state.value.locating)
+        assertEquals(null, vm.state.value.locationProblem)
+        assertEquals(true, vm.state.value.canSend)
+    }
+
+    @Test
+    fun `the location is added after what is already written`() = runTest(dispatcher) {
+        val vm = viewModel()
+        vm.onTextChange("sos ")
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals("sos N59.4370 E24.7535", vm.state.value.text)
+    }
+
+    @Test
+    fun `while the position is being found the state says so and a second request is ignored`() = runTest(dispatcher) {
+        location.delayMs = 5_000
+        val vm = viewModel()
+        vm.addLocation()
+        runCurrent()
+        assertEquals(true, vm.state.value.locating)
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals(1, location.requests)
+        assertEquals("N59.4370 E24.7535", vm.state.value.text)
+    }
+
+    @Test
+    fun `no position is reported as a problem and the message is left alone`() = runTest(dispatcher) {
+        location.position = null
+        val vm = viewModel()
+        vm.onTextChange("sos")
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals("sos", vm.state.value.text)
+        assertEquals(LocationProblem.UNAVAILABLE, vm.state.value.locationProblem)
+        assertEquals(false, vm.state.value.locating)
+    }
+
+    @Test
+    fun `a failing location service is reported as a problem`() = runTest(dispatcher) {
+        location.failure = SecurityException("no permission")
+        val vm = viewModel()
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals(LocationProblem.UNAVAILABLE, vm.state.value.locationProblem)
+    }
+
+    @Test
+    fun `waiting for a position gives up after the time limit`() = runTest(dispatcher) {
+        location.delayMs = SendViewModel.LOCATION_TIMEOUT_MS + 1
+        val vm = viewModel()
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals(LocationProblem.UNAVAILABLE, vm.state.value.locationProblem)
+        assertEquals("", vm.state.value.text)
+    }
+
+    @Test
+    fun `the location is not added when it does not fit, rather than cutting it`() = runTest(dispatcher) {
+        val vm = viewModel()
+        val long = "e".repeat(SendUiState.MAX_MESSAGE_LENGTH - 5)
+        vm.onTextChange(long)
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals(long, vm.state.value.text)
+        assertEquals(LocationProblem.NO_ROOM, vm.state.value.locationProblem)
+    }
+
+    @Test
+    fun `a reported problem goes away when the message is edited or the location is asked again`() = runTest(dispatcher) {
+        location.position = null
+        val vm = viewModel()
+        vm.addLocation()
+        advanceUntilIdle()
+        vm.onTextChange("x")
+        assertEquals(null, vm.state.value.locationProblem)
+
+        vm.addLocation()
+        advanceUntilIdle()
+        location.position = GeoPosition(1.0, 2.0)
+        vm.addLocation()
+        advanceUntilIdle()
+        assertEquals(null, vm.state.value.locationProblem)
+        assertEquals("x N1.0000 E2.0000", vm.state.value.text)
+    }
+
+    @Test
+    fun `stop also stops looking for the position`() = runTest(dispatcher) {
+        location.delayMs = 5_000
+        val vm = viewModel()
+        vm.addLocation()
+        runCurrent()
+        vm.stop()
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.locating)
+        assertEquals("", vm.state.value.text)
+    }
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)

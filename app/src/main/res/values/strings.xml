@@ -15,6 +15,11 @@
     <string name="send_message_placeholder">Type your message</string>
     <string name="send_unsupported">No Morse code for: %1$s (skipped)</string>
     <string name="send_length">%1$d / %2$d</string>
+    <string name="send_add_location">Add my location</string>
+    <string name="send_locating">Finding location…</string>
+    <string name="send_location_unavailable">Could not find your location. Check that location is turned on and try again, preferably outdoors.</string>
+    <string name="send_location_no_room">The message is too long to add the location.</string>
+    <string name="send_location_permission">Sosin needs permission to use your location to add it to the message. You can allow it in the app\'s settings.</string>
     <string name="send_with">Send with</string>
     <string name="channel_torch">Flashlight</string>
     <string name="channel_sound">Sound</string>

@@ -1,10 +1,7 @@
 package io.github.raulkivi.sosin.ui
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -173,10 +170,6 @@ fun ReceiveScreen(
         }
     }
 }
-
-/** Opens this app's page in the system settings, where a refused permission can be allowed. */
-private fun appSettingsIntent(packageName: String) =
-    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
 
 @Composable
 private fun toneDescription(detectedHz: Int?, configuredHz: Int): String {

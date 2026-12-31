@@ -24,13 +24,13 @@ A transmission can be stopped at any time.
 |---|---|
 | Channel list | [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) |
 | Contract every channel fulfils | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) |
-| Screen state and the `canSend` rule | [`SendUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L20) |
-| Typing, channel selection | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L46), [`toggleChannel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L51) |
-| Scheduling and parallel transmission, error handling | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L55) |
-| Message length limit | [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L32) |
-| Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L75) |
-| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L56), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L211) |
-| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
+| Screen state and the `canSend` rule | [`SendUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L26) |
+| Typing, channel selection | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L57), [`toggleChannel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L98) |
+| Scheduling and parallel transmission, error handling | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L102) |
+| Message length limit | [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L41) |
+| Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L122) |
+| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L67), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L261) |
+| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L40) |
 
 ## Tests
 

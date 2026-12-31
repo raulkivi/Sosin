@@ -27,6 +27,12 @@ import io.github.raulkivi.sosin.ui.SosinTheme
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
+import io.github.raulkivi.sosin.location.LocationSource
+import io.github.raulkivi.sosin.core.GeoPosition
+import org.robolectric.Shadows.shadowOf
+import androidx.test.core.app.ApplicationProvider
+import android.app.Application
+import android.Manifest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -54,7 +60,7 @@ class AppScreensTest {
 
     private fun showApp() {
         val transmitters = Channel.entries.associateWith { endless }
-        val send = SendViewModel(codec, transmitters, settings.settings, history)
+        val send = SendViewModel(codec, transmitters, settings.settings, history, LocationSource { GeoPosition(59.43696, 24.75353) })
         val receive = ReceiveViewModel(codec, LevelSource { emptyFlow() }, settings.settings, history)
         val settingsViewModel = SettingsViewModel(settings, endless)
         val historyViewModel = HistoryViewModel(history)
@@ -84,6 +90,26 @@ class AppScreensTest {
 
         compose.onNodeWithText("Stop sending").performClick()
         sendButton().assertIsEnabled()
+    }
+
+    @Test
+    fun `one tap adds the location to the message once the permission is given`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        showApp()
+        compose.onNodeWithText("Add my location").performClick()
+        compose.onNodeWithText("N59.4370 E24.7535").assertExists()
+        sendButton().assertIsEnabled()
+        picture("send-location")
+    }
+
+    @Test
+    fun `without the permission the location is not added and the reason is shown`() {
+        shadowOf(ApplicationProvider.getApplicationContext<Application>())
+            .denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        showApp()
+        compose.onNodeWithText("Add my location").performClick()
+        compose.onNodeWithText("N59.4370 E24.7535").assertDoesNotExist()
     }
 
     @Test

@@ -219,6 +219,7 @@ fun SosinApp(
                 onToggleChannel = sendViewModel::toggleChannel,
                 onSend = sendViewModel::send,
                 onStop = sendViewModel::stop,
+                onAddLocation = sendViewModel::addLocation,
                 quickMessages = quickMessages,
                 onAddQuickMessage = quickMessagesViewModel::add,
                 onRemoveQuickMessage = quickMessagesViewModel::remove,

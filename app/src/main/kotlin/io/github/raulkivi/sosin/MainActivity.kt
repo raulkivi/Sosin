@@ -3,6 +3,8 @@ package io.github.raulkivi.sosin
 import android.content.Context
 import android.hardware.camera2.CameraManager
 import android.os.Bundle
+import io.github.raulkivi.sosin.location.SystemLocationSource
+import android.location.LocationManager
 import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
                 ),
                 settingsRepository.settings,
                 historyRepository,
+                SystemLocationSource(applicationContext.getSystemService(LocationManager::class.java)),
             )
         }
         initializer { ReceiveViewModel(codec, MicrophoneLevelSource(frequency = toneHz), settingsRepository.settings, historyRepository) }

@@ -20,7 +20,7 @@ The phone watches a flashing light with its back camera and decodes it.
 | Camera binding, preview, release | [`CameraLevelPreview`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/CameraLevelPreview.kt#L40) |
 | Accepting camera levels only while listening on the camera | [`ReceiveViewModel.onCameraLevel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L102) |
 | Sensitivity for the camera | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L165) |
-| Where the preview is shown | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L62) |
+| Where the preview is shown | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L59) |
 
 Decoding of the levels: [08 – Signal decoding](08-signal-decoding.md).
 

@@ -2,6 +2,9 @@ package io.github.raulkivi.sosin.send
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.withTimeoutOrNull
+import io.github.raulkivi.sosin.location.LocationSource
+import io.github.raulkivi.sosin.core.LocationText
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseTiming
 import io.github.raulkivi.sosin.core.SignalScheduler
@@ -17,6 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Why the location could not be added to the message. */
+enum class LocationProblem { UNAVAILABLE, NO_ROOM }
+
 data class SendUiState(
     val text: String = "",
     val morse: String = "",
@@ -24,6 +30,9 @@ data class SendUiState(
     val channels: Set<Channel> = setOf(Channel.TORCH, Channel.SOUND),
     val sending: Boolean = false,
     val error: String? = null,
+    /** The position is being found. */
+    val locating: Boolean = false,
+    val locationProblem: LocationProblem? = null,
 ) {
     val canSend get() = !sending && morse.isNotEmpty() && channels.isNotEmpty()
 
@@ -38,14 +47,52 @@ class SendViewModel(
     private val transmitters: Map<Channel, MorseTransmitter>,
     private val settings: StateFlow<MorseSettings>,
     private val history: MessageRecorder,
+    private val location: LocationSource,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SendUiState())
     val state: StateFlow<SendUiState> = _state.asStateFlow()
     private var job: Job? = null
+    private var locationJob: Job? = null
 
     fun onTextChange(text: String) {
         val limited = text.take(SendUiState.MAX_MESSAGE_LENGTH)
-        _state.update { it.copy(text = limited, morse = codec.encode(limited), unsupported = codec.unsupported(limited)) }
+        _state.update {
+            it.copy(text = limited, morse = codec.encode(limited), unsupported = codec.unsupported(limited), locationProblem = null)
+        }
+    }
+
+    /** Finds the current position and adds it to the end of the message. */
+    fun addLocation() {
+        if (_state.value.locating || _state.value.sending) return
+        _state.update { it.copy(locating = true, locationProblem = null) }
+        locationJob = viewModelScope.launch {
+            try {
+                val position = try {
+                    withTimeoutOrNull(LOCATION_TIMEOUT_MS) { location.current() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    null
+                }
+                if (position == null) {
+                    _state.update { it.copy(locationProblem = LocationProblem.UNAVAILABLE) }
+                } else {
+                    append(LocationText.format(position))
+                }
+            } finally {
+                _state.update { it.copy(locating = false) }
+            }
+        }
+    }
+
+    private fun append(addition: String) {
+        val written = _state.value.text.trimEnd()
+        val combined = if (written.isEmpty()) addition else "$written $addition"
+        if (combined.length > SendUiState.MAX_MESSAGE_LENGTH) {
+            _state.update { it.copy(locationProblem = LocationProblem.NO_ROOM) }
+        } else {
+            onTextChange(combined)
+        }
     }
 
     fun toggleChannel(channel: Channel) = _state.update {
@@ -74,5 +121,11 @@ class SendViewModel(
 
     fun stop() {
         job?.cancel()
+        locationJob?.cancel()
+    }
+
+    companion object {
+        /** A first satellite fix can take a while; after this the user is told to try again. */
+        const val LOCATION_TIMEOUT_MS = 30_000L
     }
 }
