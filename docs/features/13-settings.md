@@ -29,10 +29,10 @@ speed and the tone frequency. The values are remembered between app launches.
 | Persistent storage (app preferences) | [`SharedPreferencesSettingsRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SharedPreferencesSettingsRepository.kt#L9) |
 | Screen logic | [`SettingsViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L6): [`onWpmChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L9), [`onToneHzChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L11), [`resetToDefaults`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L13) |
 | Screen layout | [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L20), [`IntSetting`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L59) |
-| Gear icon, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L111), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L128) |
-| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
-| Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L46) |
-| Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L79) |
+| Gear icon, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L128), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L155) |
+| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L64) |
+| Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L49) |
+| Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L90) |
 | Frequency used for beeps | [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39) |
 | Frequency used for listening | [`MicrophoneLevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L20) |
 

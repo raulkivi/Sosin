@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseTiming
 import io.github.raulkivi.sosin.core.SignalScheduler
+import io.github.raulkivi.sosin.history.Direction
+import io.github.raulkivi.sosin.history.MessageRecorder
 import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -30,6 +32,7 @@ class SendViewModel(
     private val codec: MorseCodec,
     private val transmitters: Map<Channel, MorseTransmitter>,
     private val settings: StateFlow<MorseSettings>,
+    private val history: MessageRecorder,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SendUiState())
     val state: StateFlow<SendUiState> = _state.asStateFlow()
@@ -49,6 +52,7 @@ class SendViewModel(
         val signals = SignalScheduler(MorseTiming.fromWpm(settings.value.wpm)).schedule(current.morse)
         val active = current.channels.mapNotNull(transmitters::get)
         _state.update { it.copy(sending = true, error = null) }
+        history.record(Direction.SENT, current.text)
         job = viewModelScope.launch {
             try {
                 coroutineScope { active.forEach { launch { it.transmit(signals) } } }

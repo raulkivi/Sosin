@@ -44,7 +44,7 @@ Sensitivity:
 | Settle → lock → start measuring; release | [`CameraLevelPreview`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/CameraLevelPreview.kt#L40), settle time [`EXPOSURE_SETTLE_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/CameraLevelPreview.kt#L33) |
 | Drawing the circle | the `Canvas` in [`CameraLevelPreview`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/CameraLevelPreview.kt#L88) |
 | Hint text | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L95) |
-| Sensitivity for the camera | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L96) |
+| Sensitivity for the camera | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L120) |
 
 The camera itself (binding, permission, preview) is described in [11 – Receive by camera](11-receive-camera.md);
 turning levels into text in [08 – Signal decoding](08-signal-decoding.md).
