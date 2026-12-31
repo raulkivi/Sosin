@@ -1,5 +1,8 @@
 package io.github.raulkivi.sosin.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,3 +117,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
 }
 
 private val ACTION_HEIGHT = 52.dp
+
+/** Opens this app's page in the system settings, where a refused permission can be allowed. */
+fun appSettingsIntent(packageName: String) =
+    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

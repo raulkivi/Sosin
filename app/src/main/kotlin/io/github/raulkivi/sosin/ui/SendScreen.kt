@@ -27,6 +27,15 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import io.github.raulkivi.sosin.send.LocationProblem
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.core.content.ContextCompat
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.content.pm.PackageManager
+import android.Manifest
 import androidx.compose.ui.res.stringResource
 import io.github.raulkivi.sosin.R
 import androidx.compose.runtime.setValue
@@ -45,6 +54,8 @@ import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.SendUiState
 import io.github.raulkivi.sosin.settings.MorseSettings
 
+private val LOCATION_PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
 private val channelLabels = mapOf(
     Channel.TORCH to R.string.channel_torch,
     Channel.SOUND to R.string.channel_sound,
@@ -60,12 +71,29 @@ fun SendScreen(
     onToggleChannel: (Channel) -> Unit,
     onSend: () -> Unit,
     onStop: () -> Unit,
+    onAddLocation: () -> Unit,
     quickMessages: List<String>,
     onAddQuickMessage: (String) -> Unit,
     onRemoveQuickMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val messageLabel = stringResource(R.string.send_message_title)
+    val context = LocalContext.current
+    var locationDenied by remember { mutableStateOf(false) }
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        // An approximate position is enough to be useful, so either permission will do.
+        locationDenied = granted.values.none { it }
+        if (!locationDenied) onAddLocation()
+    }
+
+    fun addLocation() {
+        if (LOCATION_PERMISSIONS.any { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) {
+            locationDenied = false
+            onAddLocation()
+        } else {
+            locationPermission.launch(LOCATION_PERMISSIONS)
+        }
+    }
 
     ActionScreen(
         modifier = modifier,
@@ -105,6 +133,28 @@ fun SendScreen(
                 isError = state.unsupported.isNotEmpty(),
             )
             MorseText(label = stringResource(R.string.morse_code), value = state.morse)
+            AssistChip(
+                onClick = ::addLocation,
+                enabled = !state.sending && !state.locating,
+                label = { Text(stringResource(if (state.locating) R.string.send_locating else R.string.send_add_location)) },
+                leadingIcon = {
+                    Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+                },
+            )
+            val problem = when {
+                locationDenied -> R.string.send_location_permission
+                state.locationProblem == LocationProblem.UNAVAILABLE -> R.string.send_location_unavailable
+                state.locationProblem == LocationProblem.NO_ROOM -> R.string.send_location_no_room
+                else -> null
+            }
+            if (problem != null) {
+                Text(stringResource(problem), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            if (locationDenied) {
+                TextButton(onClick = { context.startActivity(appSettingsIntent(context.packageName)) }) {
+                    Text(stringResource(R.string.receive_open_settings))
+                }
+            }
         }
 
         QuickMessageCard(

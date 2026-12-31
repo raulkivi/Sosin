@@ -15,6 +15,11 @@
     <string name="send_message_placeholder">Kirjuta sõnum</string>
     <string name="send_unsupported">Morsekood puudub: %1$s (jäetakse vahele)</string>
     <string name="send_length">%1$d / %2$d</string>
+    <string name="send_add_location">Lisa minu asukoht</string>
+    <string name="send_locating">Otsin asukohta…</string>
+    <string name="send_location_unavailable">Asukohta ei õnnestunud leida. Kontrolli, et asukohateenus on sisse lülitatud, ja proovi uuesti, soovitatavalt õues.</string>
+    <string name="send_location_no_room">Sõnum on asukoha lisamiseks liiga pikk.</string>
+    <string name="send_location_permission">Asukoha lisamiseks sõnumisse vajab Sosin asukoha kasutamise luba. Loa saad anda rakenduse seadetes.</string>
     <string name="send_with">Saatmisviis</string>
     <string name="channel_torch">Taskulamp</string>
     <string name="channel_sound">Heli</string>
