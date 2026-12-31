@@ -13,7 +13,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.SendUiState
+import io.github.raulkivi.sosin.settings.MorseSettings
 
 private val channelLabels = mapOf(
     Channel.TORCH to "Flashlight",
@@ -31,9 +31,9 @@ private val channelLabels = mapOf(
 @Composable
 fun SendScreen(
     state: SendUiState,
+    settings: MorseSettings,
     onTextChange: (String) -> Unit,
     onToggleChannel: (Channel) -> Unit,
-    onWpmChange: (Int) -> Unit,
     onSend: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
@@ -73,16 +73,10 @@ fun SendScreen(
             }
         }
 
-        Column {
-            Text("Speed: ${state.wpm} words per minute", style = MaterialTheme.typography.labelLarge)
-            Slider(
-                value = state.wpm.toFloat(),
-                onValueChange = { onWpmChange(it.toInt()) },
-                valueRange = SendUiState.WPM_RANGE.first.toFloat()..SendUiState.WPM_RANGE.last.toFloat(),
-                steps = SendUiState.WPM_RANGE.last - SendUiState.WPM_RANGE.first - 1,
-                enabled = !state.sending,
-            )
-        }
+        Text(
+            "${settings.wpm} words per minute · ${settings.toneHz} Hz tone (change in Settings)",
+            style = MaterialTheme.typography.bodySmall,
+        )
 
         if (state.sending) {
             OutlinedButton(onClick = onStop, modifier = Modifier.fillMaxWidth()) { Text("Stop") }

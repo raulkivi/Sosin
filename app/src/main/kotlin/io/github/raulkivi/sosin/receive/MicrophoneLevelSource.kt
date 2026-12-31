@@ -13,14 +13,18 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.isActive
 
-/** Measures the strength of the Morse tone in 10 ms blocks of microphone audio. Needs RECORD_AUDIO. */
+/**
+ * Measures the strength of the Morse tone in 10 ms blocks of microphone audio. Needs RECORD_AUDIO.
+ * [frequency] is read each time listening starts.
+ */
 class MicrophoneLevelSource(
     private val sampleRate: Int = MorseAudio.SAMPLE_RATE,
-    private val frequency: Double = MorseAudio.TONE_HZ,
+    private val frequency: () -> Double = { MorseAudio.TONE_HZ },
 ) : LevelSource {
 
     @SuppressLint("MissingPermission") // requested by the UI before listening starts
     override fun levels(): Flow<LevelSample> = flow {
+        val toneHz = frequency()
         val blockSize = sampleRate * BLOCK_MS / 1000
         val minBuffer = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val record = AudioRecord(
@@ -39,7 +43,7 @@ class MicrophoneLevelSource(
                 val read = record.read(block, 0, blockSize)
                 if (read <= 0) break
                 // Timestamps come from the sample count, so they are exact regardless of thread scheduling.
-                emit(LevelSample(blocks * BLOCK_MS, Goertzel.amplitude(block, read, sampleRate, frequency)))
+                emit(LevelSample(blocks * BLOCK_MS, Goertzel.amplitude(block, read, sampleRate, toneHz)))
                 blocks++
             }
         } finally {

@@ -10,11 +10,12 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 
 | | How |
 |---|---|
-| **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (800 Hz beeps) and/or **vibration**, at 5–20 words per minute. |
-| **Receive by sound** | The microphone listens for the 800 Hz tone and the message appears as it is decoded. |
+| **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
+| **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
 | **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
+| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
 
-The receiver works out the sender's speed by itself, so both phones do not need the same speed setting.
+The receiver works out the sender's speed by itself, so both phones do not need the same speed setting. They do need the same tone frequency.
 
 Supported characters: A–Z, 0–9, `. , ? ' ! / ( ) & : ; = + - _ " $ @` and the Estonian
 letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`---.`), so it arrives as Ö.
@@ -61,5 +62,5 @@ Documentation lives in `docs/`:
   synthesizes noisy audio and decodes it again. The hardware classes (flashlight, speaker,
   vibration, microphone, camera) are thin adapters and have **not yet been tried on a real phone**.
 - A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
-  the sender's speed; the receiver then assumes 10 wpm.
+  the sender's speed; the receiver then assumes its own speed setting.
 - Text input only; there is no on-screen telegraph key.

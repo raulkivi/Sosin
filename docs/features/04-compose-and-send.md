@@ -11,9 +11,10 @@ A transmission can be stopped at any time.
 - Channels are flashlight, sound and vibration; flashlight and sound are selected by default.
 - Send is possible only when there is something to send, at least one channel is selected and nothing is being sent.
 - All selected channels play the same schedule at the same time.
+- Speed and tone frequency come from Settings ([13](13-settings.md)) and are shown below the channels.
 - While sending, the inputs are disabled and the Send button becomes Stop; Stop cancels every channel.
 - If a channel fails (for example no flashlight), the transmission ends and the reason is shown.
-- Leaving the Send tab stops the transmission ([12](12-app-shell.md)).
+- Leaving the Send tab or opening Settings stops the transmission ([12](12-app-shell.md)).
 
 ## Implementation
 
@@ -21,12 +22,12 @@ A transmission can be stopped at any time.
 |---|---|
 | Channel list | [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) |
 | Contract every channel fulfils | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) |
-| Screen state and the `canSend` rule | [`SendUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L17) |
-| Typing, channel selection | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L42), [`toggleChannel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L48) |
-| Scheduling and parallel transmission, error handling | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L52) |
-| Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L71) |
-| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L32), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L100) |
-| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L46) |
+| Screen state and the `canSend` rule | [`SendUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L18) |
+| Typing, channel selection | [`SendViewModel.onTextChange`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L38), [`toggleChannel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L42) |
+| Scheduling and parallel transmission, error handling | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L46) |
+| Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L65) |
+| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L32), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L94) |
+| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
 
 ## Tests
 

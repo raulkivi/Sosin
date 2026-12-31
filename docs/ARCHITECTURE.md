@@ -23,9 +23,9 @@ MorseTiming       unit lengths from wpm                                  ◄─ 
 SignalScheduler   Morse → on/off schedule    receive/ ReceiveViewModel ──► LevelSource
 EdgeDetector      levels → on/off signals                                ◄─ MicrophoneLevelSource
 SignalDecoder     on/off signals → Morse              LuminanceAnalyzer (camera frames → levels)
-MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, CameraLevelPreview
-Goertzel          tone strength in PCM       MainActivity  composition root
-ToneSynthesizer   schedule → PCM
+MorseReceiver     the three above combined   ui/      SendScreen, ReceiveScreen, SettingsScreen, CameraLevelPreview
+Goertzel          tone strength in PCM       settings/ MorseSettings, SettingsRepository, SettingsViewModel
+ToneSynthesizer   schedule → PCM             MainActivity  composition root
 ```
 
 `app` depends on `core`; `core` depends on nothing.
@@ -39,10 +39,14 @@ ToneSynthesizer   schedule → PCM
 with hysteresis) → `Signal`s → `SignalDecoder` (estimates the unit length, drops glitches, classifies
 dots, dashes and gaps) → `MorseCodec.decode` → text.
 
-- Microphone level: Goertzel amplitude of 800 Hz over 10 ms blocks; timestamps come from the sample count.
+- Microphone level: Goertzel amplitude of the configured tone (800 Hz by default) over 10 ms blocks; timestamps come from the sample count.
 - Camera level: average luminance of the centre of each frame.
 
 Both sensors produce the same `LevelSample`, so everything after the sensor is shared.
+
+**Settings:** speed and tone frequency live in `MorseSettings`, stored through `SettingsRepository`
+(`SharedPreferencesSettingsRepository`). `SettingsViewModel` writes them; the other view models, the tone
+transmitter and the microphone source only read them.
 
 ## SOLID
 
@@ -67,6 +71,6 @@ Developed test-first. Tests run on the JVM without a device (`./gradlew test`).
 | `EdgeDetectorTest` | adaptive threshold, noise rejection, hysteresis |
 | `AudioTest` | tone detection and synthesis |
 | `MorseReceiverTest` | 30 fps camera-like sampling; noisy synthesized audio decoded end to end |
-| `SendViewModelTest`, `ReceiveViewModelTest` | UI state and orchestration with fake transmitters and level sources |
+| `SendViewModelTest`, `ReceiveViewModelTest`, `SettingsViewModelTest` | UI state and orchestration with fake transmitters, level sources and settings storage |
 
 Hardware adapters are deliberately thin and are verified manually on a device.

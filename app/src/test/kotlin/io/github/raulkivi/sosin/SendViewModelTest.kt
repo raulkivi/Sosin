@@ -6,6 +6,7 @@ import io.github.raulkivi.sosin.core.Signal
 import io.github.raulkivi.sosin.send.Channel
 import io.github.raulkivi.sosin.send.MorseTransmitter
 import io.github.raulkivi.sosin.send.SendViewModel
+import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -44,9 +45,10 @@ class SendViewModelTest {
     private val torch = FakeTransmitter()
     private val sound = FakeTransmitter()
     private val vibration = FakeTransmitter()
+    private val settings = FakeSettingsRepository()
     private fun viewModel(transmitters: Map<Channel, MorseTransmitter> = mapOf(
         Channel.TORCH to torch, Channel.SOUND to sound, Channel.VIBRATION to vibration,
-    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters)
+    )) = SendViewModel(MorseCodec(Alphabets.internationalWithEstonian), transmitters, settings.settings)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -63,10 +65,10 @@ class SendViewModelTest {
     }
 
     @Test
-    fun `send transmits the schedule on the selected channels only`() = runTest(dispatcher) {
+    fun `send transmits the schedule at the speed from settings on the selected channels only`() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onTextChange("e t")
-        vm.onWpmChange(12) // 100 ms unit
+        settings.update(MorseSettings(wpm = 12)) // 100 ms unit
         vm.toggleChannel(Channel.SOUND) // on by default -> off
         vm.toggleChannel(Channel.VIBRATION) // off by default -> on
         vm.send()

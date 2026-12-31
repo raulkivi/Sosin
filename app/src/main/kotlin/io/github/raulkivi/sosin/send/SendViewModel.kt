@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseTiming
 import io.github.raulkivi.sosin.core.SignalScheduler
+import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -19,21 +20,16 @@ data class SendUiState(
     val morse: String = "",
     val unsupported: Set<Char> = emptySet(),
     val channels: Set<Channel> = setOf(Channel.TORCH, Channel.SOUND),
-    val wpm: Int = DEFAULT_WPM,
     val sending: Boolean = false,
     val error: String? = null,
 ) {
     val canSend get() = !sending && morse.isNotEmpty() && channels.isNotEmpty()
-
-    companion object {
-        const val DEFAULT_WPM = 10
-        val WPM_RANGE = 5..20
-    }
 }
 
 class SendViewModel(
     private val codec: MorseCodec,
     private val transmitters: Map<Channel, MorseTransmitter>,
+    private val settings: StateFlow<MorseSettings>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SendUiState())
     val state: StateFlow<SendUiState> = _state.asStateFlow()
@@ -43,8 +39,6 @@ class SendViewModel(
         it.copy(text = text, morse = codec.encode(text), unsupported = codec.unsupported(text))
     }
 
-    fun onWpmChange(wpm: Int) = _state.update { it.copy(wpm = wpm.coerceIn(SendUiState.WPM_RANGE)) }
-
     fun toggleChannel(channel: Channel) = _state.update {
         it.copy(channels = if (channel in it.channels) it.channels - channel else it.channels + channel)
     }
@@ -52,7 +46,7 @@ class SendViewModel(
     fun send() {
         val current = _state.value
         if (!current.canSend) return
-        val signals = SignalScheduler(MorseTiming.fromWpm(current.wpm)).schedule(current.morse)
+        val signals = SignalScheduler(MorseTiming.fromWpm(settings.value.wpm)).schedule(current.morse)
         val active = current.channels.mapNotNull(transmitters::get)
         _state.update { it.copy(sending = true, error = null) }
         job = viewModelScope.launch {

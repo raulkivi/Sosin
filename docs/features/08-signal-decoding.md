@@ -18,7 +18,7 @@ On/off → Morse:
 - Leading and trailing silence is ignored.
 - Signals shorter than a quarter of the typical mark are treated as glitches and merged into their neighbour.
 - If short and long marks are both present, the unit is the average short mark.
-- If all marks are equally long, the expected unit (10 wpm in the app) decides whether they are dots or dashes; without one, they are compared with the shortest gap.
+- If all marks are equally long, the expected unit (the speed from Settings in the app) decides whether they are dots or dashes; without one, they are compared with the shortest gap.
 - A mark of 2 units or more is a dash; a gap of 2 units or more ends a letter; 5 units or more ends a word.
 - The whole message is re-decoded on every sample, so earlier letters can be corrected as more signal arrives.
 
@@ -31,12 +31,14 @@ On/off → Morse:
 | Speed (unit) estimation | [`SignalDecoder.estimateUnit`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L48) |
 | Classifying marks and gaps | [`SignalDecoder.decode`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L15), thresholds in its [companion](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L66) |
 | Pipeline levels → text | [`MorseReceiver`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L7), result type [`Reception`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L4) |
-| Detector sensitivity per sensor | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L88) |
+| Expected unit from the speed setting | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L79) |
+| Detector sensitivity per sensor | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L90) |
 
 ## Tests
 
 - [`EdgeDetectorTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/EdgeDetectorTest.kt) – edges, adaptation to ambient level, noise rejection, hysteresis, reset.
 - [`SignalDecoderTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/SignalDecoderTest.kt) – any speed, jitter, leading/trailing silence, glitches, equal-length marks.
+- [`ReceiveViewModelTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/ReceiveViewModelTest.kt) – `speed from settings tells dots from dashes when all marks are equally long`.
 - [`MorseReceiverTest`](../../core/src/test/kotlin/io/github/raulkivi/sosin/core/MorseReceiverTest.kt) – 30 fps camera-like sampling and noisy audio, end to end.
 
 ## Changing this feature
@@ -48,5 +50,5 @@ On/off → Morse:
 
 ## Known limits
 
-- A message made only of equal marks (only `E`s or only `T`s) at a speed far from 10 wpm can be misread.
+- A message made only of equal marks (only `E`s or only `T`s) sent at a speed far from the receiver's own speed setting can be misread.
 - Received signals are kept for the whole session; very long sessions grow memory and decoding time. Use Clear.

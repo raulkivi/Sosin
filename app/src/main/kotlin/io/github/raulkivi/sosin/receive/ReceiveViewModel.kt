@@ -6,7 +6,7 @@ import io.github.raulkivi.sosin.core.EdgeDetector
 import io.github.raulkivi.sosin.core.MorseCodec
 import io.github.raulkivi.sosin.core.MorseReceiver
 import io.github.raulkivi.sosin.core.MorseTiming
-import io.github.raulkivi.sosin.send.SendUiState
+import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +32,7 @@ data class ReceiveUiState(
 class ReceiveViewModel(
     private val codec: MorseCodec,
     private val microphone: LevelSource,
+    private val settings: StateFlow<MorseSettings>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ReceiveUiState())
     val state: StateFlow<ReceiveUiState> = _state.asStateFlow()
@@ -78,7 +79,8 @@ class ReceiveViewModel(
     private fun accept(sample: LevelSample) {
         val reception = synchronized(lock) {
             receiver.accept(sample.timestampMs, sample.level)
-            receiver.snapshot(sample.timestampMs, FALLBACK_UNIT_MS)
+            // The configured speed only breaks ties when every mark has the same length.
+            receiver.snapshot(sample.timestampMs, MorseTiming.fromWpm(settings.value.wpm).unitMs)
         }
         _state.update {
             if (it.listening) it.copy(morse = reception.morse, text = reception.text, signalOn = reception.signalOn) else it
@@ -94,8 +96,4 @@ class ReceiveViewModel(
             ReceiveSource.CAMERA -> EdgeDetector(minContrastRatio = 1.15, minAbsoluteRange = 0.04)
         },
     )
-
-    private companion object {
-        val FALLBACK_UNIT_MS = MorseTiming.fromWpm(SendUiState.DEFAULT_WPM).unitMs
-    }
 }

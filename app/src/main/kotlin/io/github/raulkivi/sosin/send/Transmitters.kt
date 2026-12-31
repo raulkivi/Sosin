@@ -35,10 +35,10 @@ class TorchTransmitter(private val cameraManager: CameraManager) : MorseTransmit
     }
 }
 
-/** Plays beeps through the speaker. */
-class ToneTransmitter(private val synthesizer: ToneSynthesizer = ToneSynthesizer()) : MorseTransmitter {
+/** Plays beeps through the speaker at the pitch [toneHz] returns when a transmission starts. */
+class ToneTransmitter(private val toneHz: () -> Double = { MorseAudio.TONE_HZ }) : MorseTransmitter {
     override suspend fun transmit(signals: List<Signal>) {
-        val pcm = synthesizer.synthesize(signals)
+        val pcm = ToneSynthesizer(frequency = toneHz()).synthesize(signals)
         if (pcm.isEmpty()) return
         val track = AudioTrack.Builder()
             .setAudioAttributes(

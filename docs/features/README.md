@@ -19,6 +19,7 @@ which tests cover it and how to change it.
 | 10 | [Receive by microphone](10-receive-microphone.md) | receive |
 | 11 | [Receive by camera](11-receive-camera.md) | receive |
 | 12 | [App shell: tabs, theme and wiring](12-app-shell.md) | app |
+| 13 | [Settings: signal speed and tone frequency](13-settings.md) | settings |
 
 The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
 
@@ -47,9 +48,10 @@ The overall design is described in [../ARCHITECTURE.md](../ARCHITECTURE.md).
 
 | To add | Implement | Register in |
 |---|---|---|
-| An alphabet (e.g. Cyrillic) | [`MorseAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L4) (usually a `TableAlphabet`) | [`Alphabets`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L24), then the codec created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L46) |
-| A way to send (e.g. screen flash, Bluetooth) | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) | a new [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) value, the map in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L46) and the label in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L32) |
-| A way to receive that is pulled (e.g. light sensor) | [`LevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L9) | a new [`ReceiveSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L18) value and its detector settings in [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L88) |
+| An alphabet (e.g. Cyrillic) | [`MorseAlphabet`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L4) (usually a `TableAlphabet`) | [`Alphabets`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseAlphabet.kt#L24), then the codec created in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) |
+| A way to send (e.g. screen flash, Bluetooth) | [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) | a new [`Channel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L6) value, the map in [`MainActivity`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L57) and the label in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L32) |
+| A way to receive that is pulled (e.g. light sensor) | [`LevelSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L9) | a new [`ReceiveSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L18) value and its detector settings in [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L90) |
+| A setting | a field in [`MorseSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L6) | storage in [`SharedPreferencesSettingsRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SharedPreferencesSettingsRepository.kt#L9), a handler in [`SettingsViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L6) and a control in [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L20) |
 | A different decoding strategy | a class with the role of [`SignalDecoder`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/SignalDecoder.kt#L9) | the constructor of [`MorseReceiver`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/MorseReceiver.kt#L7) |
 
 Logic that does not need Android belongs in `core/`, where it can be unit tested on the JVM.

@@ -8,6 +8,7 @@ import io.github.raulkivi.sosin.receive.LevelSample
 import io.github.raulkivi.sosin.receive.LevelSource
 import io.github.raulkivi.sosin.receive.ReceiveSource
 import io.github.raulkivi.sosin.receive.ReceiveViewModel
+import io.github.raulkivi.sosin.settings.MorseSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -30,10 +31,11 @@ class ReceiveViewModelTest {
     private val microphone = object : LevelSource {
         override fun levels(): Flow<LevelSample> = microphoneLevels
     }
-    private val vm by lazy { ReceiveViewModel(codec, microphone) }
+    private val settings = FakeSettingsRepository()
+    private val vm by lazy { ReceiveViewModel(codec, microphone, settings.settings) }
 
-    /** Level samples every 10 ms for [text] sent at 12 wpm, surrounded by silence. */
-    private fun samplesFor(text: String): List<LevelSample> {
+    /** Level samples every 10 ms for [text] sent at [wpm], surrounded by silence. */
+    private fun samplesFor(text: String, wpm: Int = 12): List<LevelSample> {
         val samples = mutableListOf<LevelSample>()
         var t = 0L
         fun add(level: Double, durationMs: Long) = repeat((durationMs / 10).toInt()) {
@@ -41,7 +43,7 @@ class ReceiveViewModelTest {
             t += 10
         }
         add(0.0, 500)
-        SignalScheduler(MorseTiming.fromWpm(12)).schedule(codec.encode(text)).forEach { add(if (it.on) 0.8 else 0.0, it.durationMs) }
+        SignalScheduler(MorseTiming.fromWpm(wpm)).schedule(codec.encode(text)).forEach { add(if (it.on) 0.8 else 0.0, it.durationMs) }
         add(0.0, 1000)
         return samples
     }
@@ -100,5 +102,18 @@ class ReceiveViewModelTest {
         vm.selectSource(ReceiveSource.CAMERA)
         assertEquals("", vm.state.value.text)
         assertFalse(vm.state.value.listening)
+    }
+
+    @Test
+    fun `speed from settings tells dots from dashes when all marks are equally long`() = runTest {
+        settings.update(MorseSettings(wpm = 20))
+        vm.start()
+        samplesFor("t t", wpm = 20).forEach { microphoneLevels.emit(it) }
+        assertEquals("T T", vm.state.value.text)
+
+        vm.clear()
+        settings.update(MorseSettings(wpm = 6))
+        samplesFor("t t", wpm = 20).map { it.copy(timestampMs = it.timestampMs + 60_000) }.forEach { microphoneLevels.emit(it) }
+        assertEquals("EE", vm.state.value.text) // read as dots, so the gap is only a letter gap
     }
 }

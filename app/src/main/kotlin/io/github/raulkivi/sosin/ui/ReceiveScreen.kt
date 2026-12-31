@@ -42,6 +42,7 @@ import androidx.core.content.ContextCompat
 import io.github.raulkivi.sosin.receive.LevelSample
 import io.github.raulkivi.sosin.receive.ReceiveSource
 import io.github.raulkivi.sosin.receive.ReceiveUiState
+import io.github.raulkivi.sosin.settings.MorseSettings
 
 private val sourceLabels = mapOf(
     ReceiveSource.MICROPHONE to "Microphone (beeps)",
@@ -57,6 +58,7 @@ private val ReceiveSource.permission
 @Composable
 fun ReceiveScreen(
     state: ReceiveUiState,
+    settings: MorseSettings,
     onSelectSource: (ReceiveSource) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
@@ -119,6 +121,10 @@ fun ReceiveScreen(
             }
             OutlinedButton(onClick = onClear, enabled = state.morse.isNotEmpty()) { Text("Clear") }
             if (state.listening) SignalIndicator(state.signalOn)
+        }
+
+        if (state.source == ReceiveSource.MICROPHONE) {
+            Text("Listening for a ${settings.toneHz} Hz tone (change in Settings)", style = MaterialTheme.typography.bodySmall)
         }
 
         if (permissionDenied) {
