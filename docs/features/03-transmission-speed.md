@@ -20,7 +20,7 @@ Messages are sent with standard Morse timing at the speed chosen in Settings, be
 | On/off interval | [`Signal`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Signal.kt#L4) |
 | Unit lengths, wpm conversion | [`MorseTiming`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Signal.kt#L7), [`MorseTiming.fromWpm`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Signal.kt#L20) |
 | Written Morse → on/off schedule | [`SignalScheduler.schedule`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Signal.kt#L26) |
-| Default speed and allowed range | [`MorseSettings.DEFAULT_WPM`, `WPM_RANGE`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L20) |
+| Default speed and allowed range | [`MorseSettings.DEFAULT_WPM`, `WPM_RANGE`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L23) |
 | Reading the speed when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L55) |
 | Showing the current speed | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L54) |
 | Changing the speed | [13 – Settings](13-settings.md) |

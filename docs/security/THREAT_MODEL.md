@@ -142,7 +142,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 | Area | Observation |
 |---|---|
 | Stored-data parsing | [`HistoryCodec`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryCodec.kt#L8) escapes tabs, line breaks and backslashes and skips unreadable lines; history is capped at 100 entries and quick messages at 12. |
-| Settings | Values read from storage are clamped to their ranges ([`MorseSettings.normalized`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L13)), so a corrupted file cannot cause a zero or extreme speed. |
+| Settings | Values read from storage are clamped to their ranges ([`MorseSettings.normalized`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L16)), so a corrupted file cannot cause a zero or extreme speed. |
 | Decoded text | Shown as plain text in Compose; there is no HTML, link or command interpretation, so a received message cannot inject anything. |
 | Sensor buffers | The detection windows of `EdgeDetector`, `BrightSpotTracker` and the tone tracker are bounded by time. |
 | Permissions | Requested at the moment of use, one at a time; refusal is handled. |

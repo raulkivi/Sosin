@@ -39,6 +39,17 @@ class ToneAnalyzerTest {
     }
 
     @Test
+    fun `finds high tones up to 20 kHz among all supported frequencies`() {
+        val all = (400..20_000 step 100).map { it.toDouble() }
+        for (tone in listOf(5_000.0, 15_000.0, 20_000.0)) {
+            val analyzer = ToneAnalyzer(rate, all, initialFrequency = 800.0)
+            val levels = List(20) { analyzer.analyze(sine(tone, 0.3), block) }.filterNotNull()
+            assertEquals(tone, analyzer.frequency, 0.0)
+            assertEquals(0.3, levels.last().level, 0.02)
+        }
+    }
+
+    @Test
     fun `a configured frequency outside the list is measured as well`() {
         val analyzer = ToneAnalyzer(rate, listOf(400.0, 500.0), initialFrequency = 1500.0)
         val levels = List(20) { analyzer.analyze(sine(1500.0, 0.4), block) }.filterNotNull()

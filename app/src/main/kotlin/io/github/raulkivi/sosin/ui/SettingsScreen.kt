@@ -9,6 +9,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.ui.Alignment
+import io.github.raulkivi.sosin.settings.ToneScale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
@@ -51,12 +54,15 @@ fun SettingsScreen(
         IntSetting(
             title = "Tone frequency",
             valueText = "${settings.toneHz} Hz",
-            description = "Pitch of the beeps that are sent. A receiving phone finds the tone by itself " +
-                "(${MorseSettings.TONE_HZ_RANGE.first}–${MorseSettings.TONE_HZ_RANGE.last} Hz) and starts listening at its own setting.",
+            description = "Pitch of the beeps that are sent. A receiving phone finds the tone by itself and starts " +
+                "listening at its own setting. Tones around 600–1000 Hz are easiest to follow by ear. Above about " +
+                "${HARD_TO_HEAR_HZ} Hz the speaker gets quieter and many people no longer hear the tone.",
             value = settings.toneHz,
             range = MorseSettings.TONE_HZ_RANGE,
             step = MorseSettings.TONE_HZ_STEP,
             onChange = onToneHzChange,
+            positionOf = ToneScale::toPosition,
+            valueAt = ToneScale::toHz,
         )
 
         SectionCard(title = "Test tone") { TestTone(testTone, onPlayTestTone, onStopTestTone) }
@@ -83,6 +89,10 @@ private fun TestTone(state: TestToneUiState, onPlay: () -> Unit, onStop: () -> U
     }
 }
 
+/**
+ * A whole-number setting with a slider for coarse and − / + buttons for exact changes.
+ * [positionOf] and [valueAt] place the values on the slider (0 to 1); by default evenly.
+ */
 @Composable
 private fun IntSetting(
     title: String,
@@ -92,14 +102,29 @@ private fun IntSetting(
     range: IntRange,
     step: Int,
     onChange: (Int) -> Unit,
+    positionOf: (Int) -> Float = { (it - range.first).toFloat() / (range.last - range.first) },
+    valueAt: (Float) -> Int = { range.first + (it * (range.last - range.first) / step).roundToInt() * step },
 ) {
+    val stepCount = (range.last - range.first) / step
     SectionCard(title = title) {
-        Text(valueText, style = MaterialTheme.typography.titleLarge)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(valueText, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            FilledTonalIconButton(
+                onClick = { onChange(value - step) },
+                enabled = value > range.first,
+                modifier = Modifier.semantics { contentDescription = "Lower ${title.lowercase()}" },
+            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+            FilledTonalIconButton(
+                onClick = { onChange(value + step) },
+                enabled = value < range.last,
+                modifier = Modifier.semantics { contentDescription = "Raise ${title.lowercase()}" },
+            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+        }
         Slider(
-            value = value.toFloat(),
-            onValueChange = { onChange(it.roundToInt()) },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            steps = (range.last - range.first) / step - 1,
+            value = positionOf(value),
+            onValueChange = { onChange(valueAt(it)) },
+            // Marks for every step only while they can be told apart.
+            steps = if (stepCount <= MAX_SLIDER_MARKS) stepCount - 1 else 0,
             // A screen reader says what is being set and to what, not just a percentage.
             modifier = Modifier.semantics {
                 contentDescription = title
@@ -113,3 +138,6 @@ private fun IntSetting(
         Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+private const val MAX_SLIDER_MARKS = 20
+private const val HARD_TO_HEAR_HZ = 15_000

@@ -149,6 +149,11 @@ class AppScreensTest {
         compose.onNodeWithText("800 Hz").assertExists()
         picture("settings")
 
+        compose.onNodeWithContentDescription("Raise tone frequency").performClick()
+        compose.onNodeWithText("900 Hz").assertExists()
+        compose.onNodeWithContentDescription("Lower speed").performClick()
+        compose.onNodeWithText("9 words per minute").assertExists()
+
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("History").assertExists()
     }

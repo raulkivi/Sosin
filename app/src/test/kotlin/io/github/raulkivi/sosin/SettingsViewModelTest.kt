@@ -87,7 +87,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `frequency is limited to the supported range`() {
-        vm.onToneHzChange(5000)
+        vm.onToneHzChange(50_000)
         assertEquals(MorseSettings.TONE_HZ_RANGE.last, repository.settings.value.toneHz)
         vm.onToneHzChange(10)
         assertEquals(MorseSettings.TONE_HZ_RANGE.first, repository.settings.value.toneHz)
@@ -103,7 +103,14 @@ class SettingsViewModelTest {
 
     @Test
     fun `the supported tone frequencies are every step of the range`() {
-        assertEquals(listOf(400, 500, 600, 700, 800, 900, 1000, 1100, 1200), MorseSettings.TONE_FREQUENCIES)
+        assertEquals((400..20_000 step 100).toList(), MorseSettings.TONE_FREQUENCIES)
+    }
+
+    @Test
+    fun `the highest tone is the 20 kHz a phone can play and record`() {
+        assertEquals(20_000, MorseSettings.TONE_HZ_RANGE.last)
+        vm.onToneHzChange(20_000)
+        assertEquals(20_000, repository.settings.value.toneHz)
     }
 
     @Test
