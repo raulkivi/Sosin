@@ -13,7 +13,6 @@
     <string name="open_map_of">Open in map: %1$s</string>
     <string name="no_map_app">No map app was found on this phone.</string>
     <string name="morse_marks_description">Morse code: %1$s</string>
-    <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Message</string>
     <string name="send_message_placeholder">Type your message</string>
     <string name="send_unsupported">No Morse code for: %1$s (skipped)</string>
@@ -54,9 +53,9 @@
     <string name="receive_signal_title">Signal</string>
     <string name="receive_with">Receive with</string>
     <string name="receive_camera_description">Reads a flashing light with the back camera.</string>
-    <string name="receive_tone_auto">The tone is found automatically (%1$s), starting at %2$d Hz (change in Settings)</string>
-    <string name="receive_tone_listening">Listening at %1$d Hz; a tone at another frequency (%2$s) is found automatically</string>
-    <string name="receive_tone_found">Found a tone at %1$d Hz (your setting is %2$d Hz)</string>
+    <string name="receive_tone_auto">The sender\'s tone is found automatically.</string>
+    <string name="receive_tone_listening">Listening for a tone, starting at %1$d Hz.</string>
+    <string name="receive_tone_found">Found a tone at %1$d Hz.</string>
     <string name="signal_on">Signal</string>
     <string name="signal_waiting">Waiting</string>
     <string name="meter_description">Signal level meter</string>

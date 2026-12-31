@@ -41,13 +41,13 @@ ready to be sent like any other text. A position in a received message is recogn
 | Finding a position in text | [`LocationText.find`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Location.kt#L30) |
 | Address for the map app | [`LocationText.geoUri`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Location.kt#L41) |
 | Position of the received message | [`ReceiveUiState.position`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L38) |
-| Opening the map app, the button | [`openInMap`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L225), [`OpenInMapChip`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L235) |
+| Opening the map app, the button | [`openInMap`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L240), [`OpenInMapChip`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L250) |
 | Buttons on the screens | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L65), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L100) |
 | Where the position comes from (interface) | [`LocationSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/location/LocationSource.kt#L12) |
 | Android location service | [`SystemLocationSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/location/LocationSource.kt#L21) |
 | Asking, time limit, adding to the message, problems | [`SendViewModel.addLocation`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L66), [`LocationProblem`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L25), [`SendViewModel.LOCATION_TIMEOUT_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L147) |
 | Button, permission request, problem texts | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L81) |
-| Wiring | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
+| Wiring | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L48) |
 | Permissions | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` in [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 
 ## Tests

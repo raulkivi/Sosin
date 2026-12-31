@@ -6,7 +6,16 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -78,6 +87,8 @@ fun SosinApp(
     val undoLabel = stringResource(R.string.action_undo)
     val messageDeleted = stringResource(R.string.history_message_deleted)
     val historyCleared = stringResource(R.string.history_cleared)
+    val haptics = LocalHaptics.current
+    val layout = LocalConfiguration.current.let { WindowLayout.of(it.screenWidthDp, it.screenHeightDp) }
 
     fun select(newTab: Tab) {
         // The flashlight and the camera cannot be used at once, and hearing our own beeps is pointless.
@@ -103,7 +114,10 @@ fun SosinApp(
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
             val result = snackbar.showSnackbar(message, actionLabel = undoLabel, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) historyViewModel.undo()
+            if (result == SnackbarResult.ActionPerformed) {
+                haptics.tick()
+                historyViewModel.undo()
+            }
         }
     }
 
@@ -139,12 +153,61 @@ fun SosinApp(
         }
     }
 
-    Scaffold(
+    val tabColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val railColors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val historyPane: @Composable (Modifier) -> Unit = { modifier ->
+        HistoryScreen(
+            entries = history,
+            onUse = { useMessage(it.text) },
+            onDelete = {
+                historyViewModel.delete(it)
+                offerUndo(messageDeleted)
+            },
+            onClear = {
+                historyViewModel.clear()
+                offerUndo(historyCleared)
+            },
+            modifier = modifier,
+        )
+    }
+
+    Row(Modifier.fillMaxSize().background(background)) {
+        // On a low and wide window the tabs stand at the side, so the height is left to the content.
+        if (layout.sideNavigation && !showSettings) {
+            NavigationRail(containerColor = background) {
+                Spacer(Modifier.weight(1f))
+                Tab.entries.forEach {
+                    NavigationRailItem(
+                        selected = tab == it,
+                        onClick = { select(it) },
+                        icon = { Icon(it.icon, contentDescription = null) },
+                        label = { Text(stringResource(it.label)) },
+                        colors = railColors,
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+            }
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        Scaffold(
+            modifier = Modifier.weight(1f),
         containerColor = background,
         // A compact title keeps the whole screen, down to the choice of channels, in view without scrolling.
         topBar = { TopAppBar(title = title, navigationIcon = navigationIcon, actions = { actions() }, colors = barColors) },
         bottomBar = {
-            if (!showSettings) {
+            if (!showSettings && !layout.sideNavigation) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     NavigationBar(containerColor = background) {
@@ -154,13 +217,7 @@ fun SosinApp(
                                 onClick = { select(it) },
                                 icon = { Icon(it.icon, contentDescription = null) },
                                 label = { Text(stringResource(it.label)) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                ),
+                                colors = tabColors,
                             )
                         }
                     }
@@ -182,7 +239,7 @@ fun SosinApp(
                 onStopTestTone = settingsViewModel::stopTestTone,
                 modifier = screen,
             )
-            tab == Tab.SEND -> SendScreen(
+            tab == Tab.SEND -> TwoPanes(enabled = layout.twoPanes, modifier = screen, second = historyPane) { pane -> SendScreen(
                 state = sendState,
                 settings = settings,
                 onTextChange = sendViewModel::onTextChange,
@@ -194,21 +251,9 @@ fun SosinApp(
                 quickMessages = quickMessages,
                 onAddQuickMessage = quickMessagesViewModel::add,
                 onRemoveQuickMessage = quickMessagesViewModel::remove,
-                modifier = screen,
-            )
-            tab == Tab.HISTORY -> HistoryScreen(
-                entries = history,
-                onUse = { useMessage(it.text) },
-                onDelete = {
-                    historyViewModel.delete(it)
-                    offerUndo(messageDeleted)
-                },
-                onClear = {
-                    historyViewModel.clear()
-                    offerUndo(historyCleared)
-                },
-                modifier = screen,
-            )
+                modifier = pane,
+            ) }
+            tab == Tab.HISTORY -> historyPane(screen)
             else -> ReceiveScreen(
                 state = receiveState,
                 settings = settings,
@@ -221,5 +266,28 @@ fun SosinApp(
                 modifier = screen,
             )
         }
+    }
+    } // Row
+}
+
+/**
+ * On a wide window [second] is shown beside [first], each in its own half; otherwise [first] fills the space.
+ * Used to keep the history at hand next to the Send screen on an unfolded phone or a tablet.
+ */
+@Composable
+private fun TwoPanes(
+    enabled: Boolean,
+    modifier: Modifier,
+    second: @Composable (Modifier) -> Unit,
+    first: @Composable (Modifier) -> Unit,
+) {
+    if (!enabled) {
+        first(modifier)
+        return
+    }
+    Row(modifier) {
+        first(Modifier.weight(1f))
+        VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        second(Modifier.weight(1f))
     }
 }

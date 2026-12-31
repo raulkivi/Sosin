@@ -4,15 +4,23 @@ Review of the Sosin user interface against Android best practice and Samsung's O
 the "Signal" design that followed from it, the improvements made, and what is still open.
 
 **How it was checked:** by reading every screen's code and by rendering the real interface on the JVM
-at the size of a Galaxy S24 (360 × 780 dp), upright and on its side
+at the size of a Galaxy S24 (360 × 780 dp), in light and dark mode, upright and on its side, and at 900 × 800 dp
 ([`AppScreensTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/AppScreensTest.kt)). It has **not**
 been tried on a physical phone, so font rendering, the keyboard, animations and TalkBack behaviour are unverified.
 
 ## Result
 
-Send, Receive, History and Settings:
+Send, Receive, History and Settings in light mode:
 
-![Send, Receive, History and Settings](screens.png)
+![Send, Receive, History and Settings in light mode](screens.png)
+
+The same in dark mode:
+
+![Send, Receive, History and Settings in dark mode](screens-dark.png)
+
+A phone on its side (tabs at the side) and a wide window (history beside Send):
+
+![Phone on its side and a wide window](screens-wide.png)
 
 Sending SOS, editing quick messages, a message with a position, and undo after a delete:
 
@@ -24,8 +32,11 @@ Chosen from three proposals (Signal, Conversation, System refined) after a revie
 
 | Part | Decision | Why |
 |---|---|---|
-| Colours | Always dark: background `#0B0F14`, cards `#161D27`, text `#F2F5F8`, amber `#FFB020` for signals and main actions, red `#FF5A3C` for SOS only | The app is used mostly at night, where a bright screen blinds. Red is kept for one thing so that it is found at once. The phone's wallpaper colours are no longer used. |
-| Contrast | Text on background 17.6:1, muted text 7.9:1 (6.9:1 on cards), amber 10.5:1, text on amber 10.1:1, text on SOS red 6.3:1 | All above the 4.5:1 that WCAG AA asks for. |
+| Colours, dark mode | Background `#0B0F14`, cards `#161D27`, text `#F2F5F8`, amber `#FFB020` for signals and main actions, red `#FF5A3C` for SOS only | The app is used mostly at night, where a bright screen blinds. Red is kept for one thing so that it is found at once. |
+| Colours, light mode | Background `#F2F4F7`, cards white, text `#0B0F14`; amber as text and outlines is darkened to `#855600`; the Send button and the SOS button keep the same amber and red as in dark mode | A dark screen is hard to read in sunlight. Bright amber cannot be read on white, so only filled buttons keep it. |
+| Mode | Follows the phone's light or dark mode; the wallpaper colours are not used | The user has already chosen; an own palette keeps amber and red meaning the same thing everywhere. |
+| Contrast, dark | Text on background 17.6:1, muted text 7.9:1 (6.9:1 on cards), amber 10.5:1, text on amber 10.1:1, text on SOS red 6.3:1 | All above the 4.5:1 that WCAG AA asks for. |
+| Contrast, light | Text on background 17.4:1, muted text 6.6:1 (7.3:1 on cards), dark amber 5.7:1 (6.3:1 on cards, 5.3:1 on the amber tint), problem text 6.5:1 | All above 4.5:1. |
 | Type | Space Grotesk for titles and the message, the phone's font elsewhere | A title face with character, without replacing the font users read body text in. |
 | SOS | A full-width red button at the top of Send; one tap, repeats until stopped | It is what the app is for and must not need typing. |
 | Morse | Dots and bars instead of typed characters | Readable at a glance; the written code stays available to screen readers. |
@@ -42,7 +53,7 @@ Chosen from three proposals (Signal, Conversation, System refined) after a revie
 | One UI | **Rounded cards** that group related content on a near-black background. |
 | One UI | **Bottom tabs** for the app's top-level sections, with clear icons and labels. |
 | Android | **Follow the system** where it helps: themed icons, back gesture, language, font size. |
-| Night use | One dark, high-contrast look; one accent colour; one alarm colour. |
+| Night and day | A dark, high-contrast look for the night and a light one for daylight; one accent colour; one alarm colour. |
 | Android accessibility | Touch targets of at least 48 dp; meaning never carried by colour alone; screen-reader labels and announcements. |
 | Android | Destructive actions are confirmed or can be undone. |
 | Android | Layouts adapt to wide windows (unfolded Fold, tablet, landscape) and to the keyboard. |
@@ -76,6 +87,11 @@ Chosen from three proposals (Signal, Conversation, System refined) after a revie
 | U-22 | Colours came only from the phone's wallpaper; no look of its own | Medium | The "Signal" colours and title font | [`Theme.kt`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Theme.kt) |
 | U-23 | Tab icons suggested internet messaging (paper plane) and file download (arrow); launcher icon read as a typing indicator | Medium | Own icons and a new launcher icon | [`SosinIcons`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinIcons.kt), [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml) |
 | U-24 | The signal meter showed only the current level | Low | Bar history of the last two seconds | [16 Signal meter](../features/16-calibration-signal-meter.md) |
+| U-25 | No light look: a dark screen is hard to read in sunlight (was O-03) | Medium | Light colour scheme that follows the phone's mode | [`Theme.kt`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Theme.kt) |
+| U-26 | No touch feedback on actions (was O-04) | Low | A short tick on SOS, Send message, Stop, Listen and Undo | [`Haptics`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Haptics.kt) |
+| U-27 | Wide windows only centred the content (was O-05) | Medium | From 840 dp the history is shown beside Send | [`WindowLayout`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/WindowLayout.kt), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt) |
+| U-28 | On a phone on its side the bottom tabs and the action bar left little room for content (was O-06) | Medium | Tabs at the side when the window is low and wide | [`WindowLayout`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/WindowLayout.kt) |
+| U-29 | Receive explained the tone search in technical terms, "400–20000 Hz" (was O-07) | Low | One plain sentence; the frequency is named only once a tone is being listened to | [`ReceiveScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt) |
 
 Estonian:
 
@@ -91,12 +107,9 @@ Estonian:
 
 | # | Item | Why it is open | Recommendation |
 |---|---|---|---|
-| O-02 | Not verified on a Galaxy phone or with TalkBack | No device available | Walk through each screen on an S24 with default and largest font size, and with TalkBack |
-| O-03 | No light look | The app is always dark by design | Accept; add a light scheme to `Theme.kt` only if daytime readability in sunlight proves a problem on a device |
-| O-04 | No haptic feedback on actions | Minor | Add a light haptic on Send, Listen and Undo |
-| O-05 | Fold: no two-pane layout or flex-mode support | Content is only centred on wide screens | Show Send and History side by side on wide windows |
-| O-07 | The Receive screen still explains the tone search in technical terms ("400–20000 Hz") | Not part of the redesign | Shorten to plain words and move the numbers to Settings |
-| O-06 | The sideways phone layout leaves little room for content | Bottom tabs and the action bar take most of the height | Use a navigation rail on the side when the window is low and wide |
+| O-02 | Not verified on a phone or with TalkBack; this includes the touch feedback, both colour modes in sunlight and at night, and the side tabs | Needs a device, which the development environment does not have | Walk through each screen on an S24 with default and largest font size, and with TalkBack |
+| O-08 | No flex-mode (half-folded) layout | Not asked for; needs a device to judge | Put the result or message in the upper half and the controls in the lower half when the hinge is half open |
+| O-09 | On a wide window the History tab repeats what is already beside Send | Kept so that the tabs are the same on every window size | Accept |
 
 ## Keeping the interface consistent
 

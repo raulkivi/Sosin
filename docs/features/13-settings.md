@@ -38,8 +38,8 @@ speed and the tone frequency, and play a test tone. The values are remembered be
 | Screen layout | [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L31), [`IntSetting`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L97) |
 | Test tone ([16](16-calibration-signal-meter.md)) | [`SettingsViewModel.playTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L36), [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L75) |
 | Logarithmic slider scale for the tone | [`ToneScale`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L45) |
-| Settings button, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L60), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94) |
-| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
+| Settings button, back navigation | [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L69), [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L105) |
+| Handing settings to the consumers | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L48) |
 | Speed used when sending | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L103) |
 | Speed used as the receiver's hint | [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L112) |
 | Frequency used for beeps | [`ToneTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/Transmitters.kt#L39) |

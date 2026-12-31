@@ -8,9 +8,12 @@ import android.location.LocationManager
 import android.os.VibratorManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import android.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalView
+import io.github.raulkivi.sosin.ui.LocalHaptics
+import io.github.raulkivi.sosin.ui.ViewHaptics
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -88,17 +91,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Messages are not shown when flipping through recent apps; taking a screenshot stays possible.
         setRecentsScreenshotEnabled(false)
-        // The app is always dark, so the system bars always get light icons.
-        enableEdgeToEdge(SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        enableEdgeToEdge()
         setContent {
-            SosinTheme {
-                SosinApp(
-                    sendViewModel = viewModel(factory = viewModelFactory),
-                    receiveViewModel = receiveViewModel,
-                    settingsViewModel = viewModel(factory = viewModelFactory),
-                    historyViewModel = viewModel(factory = viewModelFactory),
-                    quickMessagesViewModel = viewModel(factory = viewModelFactory),
-                )
+            val view = LocalView.current
+            CompositionLocalProvider(LocalHaptics provides remember(view) { ViewHaptics(view) }) {
+                SosinTheme {
+                    SosinApp(
+                        sendViewModel = viewModel(factory = viewModelFactory),
+                        receiveViewModel = receiveViewModel,
+                        settingsViewModel = viewModel(factory = viewModelFactory),
+                        historyViewModel = viewModel(factory = viewModelFactory),
+                        quickMessagesViewModel = viewModel(factory = viewModelFactory),
+                    )
+                }
             }
         }
     }

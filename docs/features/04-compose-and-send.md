@@ -35,9 +35,9 @@ chooses one or more output channels and sends it. A transmission can be stopped 
 | Message length limit | [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L42) |
 | SOS: immediate, repeating, fallback channels | [`SendViewModel.sendSos`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L113), [`SOS_PAUSE_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L152) |
 | Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L140) |
-| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L81), [`SosButton`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L232), [`ChoiceTile`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L178) |
+| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L81), [`SosButton`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L232), [`ChoiceTile`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/Components.kt#L193) |
 | Morse drawn as dots and bars | [`morseLetters`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/MorseMarks.kt#L28), [`MorseMarks`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/MorseMarks.kt#L42) |
-| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L45) |
+| Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L48) |
 
 ## Tests
 

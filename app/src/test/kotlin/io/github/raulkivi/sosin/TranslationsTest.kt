@@ -60,7 +60,7 @@ class TranslationsTest {
     @Test
     fun `no text is left empty or untranslated by accident`() {
         // These are the same in both languages: names, numbers with units and loan words.
-        val same = setOf("app_name", "send_length", "tone_range", "settings_tone_value", "history_entry_header", "sos_action")
+        val same = setOf("app_name", "send_length", "settings_tone_value", "history_entry_header", "sos_action")
         for ((name, text) in estonian) {
             assertTrue("$name is empty", text.isNotBlank())
             if (name !in same) assertTrue("$name is not translated", text != english.getValue(name))
