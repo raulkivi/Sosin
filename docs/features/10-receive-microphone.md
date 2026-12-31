@@ -7,7 +7,7 @@ The phone listens for the Morse tone, finds its frequency by itself (starting at
 ## Behaviour
 
 - Audio is recorded at 44.1 kHz mono and analysed in 10 ms blocks.
-- For each block the strength of every supported tone frequency (400–1200 Hz in 100 Hz steps) is measured, each on its own, so speech and other noise are largely ignored.
+- For each block the strength of every supported tone frequency (400–20 000 Hz in 100 Hz steps) is measured, each on its own, so speech and other noise are largely ignored.
 - The level of one of them is decoded: the frequency from Settings ([13](13-settings.md), read when listening starts) until another one carries a tone. How the frequency is chosen and kept: [16](16-calibration-signal-meter.md).
 - The Receive tab shows the frequency in use.
 - Levels are passed on 40 ms late (needed for switching frequency without losing the start of a tone).
@@ -23,7 +23,7 @@ The phone listens for the Morse tone, finds its frequency by itself (starting at
 | Single-frequency detector | [`Goertzel.amplitude`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Audio.kt#L17) |
 | Sample rate and fallback tone frequency | [`MorseAudio`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/Audio.kt#L9) |
 | Recording and per-block levels | [`MicrophoneLevelSource.levels`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L30), block length [`BLOCK_MS`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L61) |
-| Tone frequency setting | [`MorseSettings.toneHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L10), passed in by [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
+| Tone frequency setting | [`MorseSettings.toneHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L13), passed in by [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 | Collecting levels while listening | [`ReceiveViewModel.start`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L74) |
 | Sensitivity for the microphone | [`ReceiveViewModel.newReceiver`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L165) |
 | Registration | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
@@ -47,5 +47,5 @@ Decoding of the levels: [08 – Signal decoding](08-signal-decoding.md).
 
 ## Known limits
 
-- Only a tone within about ±50 Hz of one of the supported frequencies (400–1200 Hz in 100 Hz steps) is detected.
+- Only a tone within about ±50 Hz of one of the supported frequencies (400–20 000 Hz in 100 Hz steps) is detected.
 - Not yet verified on a physical phone.

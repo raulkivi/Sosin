@@ -25,7 +25,7 @@ Signal meter (Receive tab, microphone and camera, only while listening):
 
 Automatic tone frequency (microphone only):
 
-- Every 10 ms block the strength of every supported frequency is measured: 400–1200 Hz in 100 Hz steps
+- Every 10 ms block the strength of every supported frequency is measured: 400–20 000 Hz in 100 Hz steps
   (the range and step of the setting, [13](13-settings.md)).
 - A frequency *stands out* in a block when it is the strongest one, its amplitude is at least 0.003
   of full scale and at least 4× the median of all measured frequencies.
@@ -61,13 +61,13 @@ Test tone (Settings):
 | Handing the meter to the screen without recomposing it | [`signalMeter` in `SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L107) |
 | Choosing the frequency that carries the signal (lock, hold, delay) | [`ToneFrequencyTracker`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L18): [`accept`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L49), [`track`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L59), [`outstanding`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneFrequencyTracker.kt#L83) |
 | Measuring all frequencies of a block | [`ToneAnalyzer.analyze`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L28), result [`ToneLevel`](../../core/src/main/kotlin/io/github/raulkivi/sosin/core/ToneAnalyzer.kt#L4) |
-| Supported frequencies | [`MorseSettings.TONE_FREQUENCIES`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L27) |
+| Supported frequencies | [`MorseSettings.TONE_FREQUENCIES`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L36) |
 | Using the analyzer on microphone audio | [`MicrophoneLevelSource.levels`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/MicrophoneLevelSource.kt#L30) |
 | Frequency carried with each sample | [`LevelSample.frequencyHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/LevelSource.kt#L9) |
 | Frequency in the screen state | [`ReceiveUiState.detectedToneHz`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L33), set in [`ReceiveViewModel.accept`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L107) |
 | Frequency text on the Receive tab | [`toneDescription`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/ReceiveScreen.kt#L178) |
 | Test tone logic and state | [`SettingsViewModel.playTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L36), [`stopTestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L53), [`TestToneUiState`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L16), pattern [`TEST_PATTERN`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/SettingsViewModel.kt#L63) |
-| Test tone button, stopping when the screen is left | [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L69), [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L26) |
+| Test tone button, stopping when the screen is left | [`TestTone`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L75), [`SettingsScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SettingsScreen.kt#L29) |
 | Giving the settings screen a tone transmitter | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 
 `SettingsViewModel` depends on the [`MorseTransmitter`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/MorseTransmitter.kt#L9) abstraction, not on

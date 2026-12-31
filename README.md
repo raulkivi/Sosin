@@ -16,7 +16,7 @@ one phone flashes, beeps or buzzes the message and the other one watches or list
 | **History** | Sent and received messages are saved (latest 100) on the **History** tab; tap one to send it again, delete single entries or clear all. |
 | **Quick messages** | One-tap presets on the Send tab (SOS, OK, HELP, TERE); add your own from the current message or remove them. |
 | **Signal meter** | While listening, a bar shows the signal level and a line shows the on/off threshold, so you can see whether the signal is too weak or the noise too high. |
-| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
+| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–20 000 Hz, default 800), and a **test tone** to check volume and pitch. They are remembered between launches. |
 
 The receiver works out the sender's speed and tone frequency by itself, so both phones do not need the same settings.
 
