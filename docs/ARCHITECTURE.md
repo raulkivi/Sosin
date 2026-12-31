@@ -8,7 +8,7 @@ Per-feature documentation with code references: [features/README.md](features/RE
 |---|---|
 | How do messages travel? | Light and sound, phone to phone, offline. Vibration is an extra send-only channel. |
 | Input | Normal text, converted to Morse. |
-| Stack | Kotlin, Jetpack Compose, min SDK 34 (Android 14 – what the Galaxy S24 shipped with), target SDK 35. |
+| Stack | Kotlin, Jetpack Compose, min SDK 34 (Android 14), target SDK 35. |
 | Alphabet | International (ITU) plus Estonian letters. |
 
 ## Modules

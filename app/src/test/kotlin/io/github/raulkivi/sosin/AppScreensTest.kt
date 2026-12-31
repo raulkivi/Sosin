@@ -48,7 +48,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Runs the whole user interface on the JVM with hardware replaced by fakes, checks the main paths through it
  * and saves a picture of every screen to `app/build/outputs/roborazzi/`.
- * The screen is the size of a Galaxy S24 (360 x 780 dp).
+ * The screen is the size of a typical phone (360 x 780 dp).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

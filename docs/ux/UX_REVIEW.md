@@ -9,7 +9,7 @@ Items that have been resolved are removed from this document; what they led to i
 and a repeated list on wide windows (O-09).
 
 **How it was checked:** by reading every screen's code and by rendering the real interface on the JVM
-at the size of a Galaxy S24 (360 × 780 dp), in light and dark mode, upright and on its side, and at 900 × 800 dp
+at the size of a typical phone (360 × 780 dp), in light and dark mode, upright and on its side, and at 900 × 800 dp
 ([`AppScreensTest`](../../app/src/test/kotlin/io/github/raulkivi/sosin/AppScreensTest.kt)). It has **not**
 been tried on a physical phone, so font rendering, the keyboard, animations and TalkBack behaviour are unverified.
 
@@ -99,7 +99,7 @@ Numbers are stable and never reused; O-01 and O-03 to O-07 were resolved and rem
 
 | # | Item | Why it is open | Recommendation |
 |---|---|---|---|
-| O-02 | Not verified on a phone or with TalkBack; this includes the touch feedback, both colour modes in sunlight and at night, and the side tabs | Needs a device, which the development environment does not have | Walk through each screen on an S24 with default and largest font size, and with TalkBack |
+| O-02 | Not verified on a phone or with TalkBack; this includes the touch feedback, both colour modes in sunlight and at night, and the side tabs | Needs a device, which the development environment does not have | Walk through each screen on a phone with default and largest font size, and with TalkBack |
 | O-08 | No flex-mode (half-folded) layout | Not asked for; needs a device to judge | Put the result or message in the upper half and the controls in the lower half when the hinge is half open |
 | O-09 | On a wide window the History tab repeats what is already beside Send | Kept so that the tabs are the same on every window size | Accept |
 
