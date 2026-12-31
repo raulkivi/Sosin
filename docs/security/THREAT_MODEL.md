@@ -4,10 +4,9 @@ Threat analysis of the Sosin Android app (Morse code over light and sound) as of
 features 01–16. Method: data-flow review of the source, manifest, build files and CI workflow,
 with threats enumerated per STRIDE category. Nothing here was tested on a physical device.
 
-**Result:** no critical, high or medium findings are open. Four low findings remain open, and three medium risks
-are accepted by the owner as part of what the app is. Findings that have been fixed are removed from this document;
-the defences they led to are listed under [Controls in place](#controls-in-place), and the full text is in the git
-history of this file.
+**Result:** no findings are open. Six risks (three medium, three low) are accepted by the owner as part of what the
+app is. Findings that have been fixed are removed from this document; the defences they led to are listed under
+[Controls in place](#controls-in-place), and the full text is in the git history of this file.
 
 ## What is protected
 
@@ -65,15 +64,8 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 
 ## Open findings
 
-Numbers are stable and never reused. T-01 to T-07 were fixed and removed; T-08, T-09 and T-14 are under
+None. Numbers are stable and never reused: T-01 to T-07 and T-12 were fixed and removed; the others are under
 [Accepted risks](#accepted-risks).
-
-| ID | STRIDE | Threat | Severity | Why it is not fixed now | Recommendation |
-|---|---|---|---|---|---|
-| T-10 | Denial of service | Jamming: noise or a second light/tone prevents reception | Low | Physical property of the channel | The signal meter and automatic tone detection already help the user notice and avoid interference. |
-| T-11 | Information disclosure | Sent messages are observable by everyone nearby | Low | Purpose of the app | Do not send secrets; say so in the user documentation. |
-| T-12 | Information disclosure | Messages visible in the recent-apps thumbnail and screenshots | Low | Usability trade-off | Set `FLAG_SECURE` on the window if messages should not appear in screenshots or the app switcher. |
-| T-13 | Denial of service | A transmission (torch, sound, vibration) continues after the app leaves the screen | Low | A started SOS should keep going with the screen off | Revisit if unexpected sound or light in the pocket becomes a problem. |
 
 ## Accepted risks
 
@@ -84,6 +76,9 @@ Reviewed by the owner and accepted; no change is planned. Revisit when the use o
 | T-08 | Spoofing | Received messages are not authenticated: anyone nearby can send text that looks like it came from someone else | Medium | Morse over open air has no sender identity, and the app must stay compatible with any Morse sender | Treat received text as unverified. Agree on a code word outside the app if it matters. |
 | T-09 | Information disclosure | Anyone holding the unlocked phone can open the app and read the History tab | Medium | An app lock would add a step in an emergency tool | The phone's lock screen; the stored file itself is encrypted (see Controls in place); entries can be deleted. |
 | T-14 | Information disclosure | A message with the position tells everyone who can see or hear the signal where the sender is, and the position stays in the history of both phones | Medium | Sending the position is the purpose of the feature | The position is read only when the user taps "Add my location" (never in the background), is visible in the message before sending and can be deleted; the permission is asked at that moment; the history is encrypted and excluded from backup. |
+| T-10 | Denial of service | Jamming: noise or a second light or tone prevents reception | Low | Physical property of the channel | The signal meter and automatic tone detection help the user notice and avoid interference. |
+| T-11 | Information disclosure | Sent messages can be seen or heard, and decoded, by everyone nearby | Low | Purpose of the app | Said in the [README](../../README.md#privacy): do not send secrets. |
+| T-13 | Denial of service | A transmission (torch, sound, vibration) continues after the app leaves the screen | Low | A started SOS should keep going with the screen off or the phone in a pocket | It ends with the message or at Stop; it has no access to sensors or data. |
 
 ## Controls in place
 
@@ -98,6 +93,7 @@ Defences checked in the code. Removing or weakening one reopens a threat.
 | Released APK | The release workflow publishes only a release build signed with the owner's key: not debuggable, code shrunk ([`app/build.gradle.kts`](../../app/build.gradle.kts#L22)). It stops before building when the key is missing ([`check-signing.sh`](../../scripts/check-signing.sh), tested by `test-check-signing.sh`). The key is only in the repository's secrets and with the owner; see [RELEASING.md](../RELEASING.md). |
 | Build pipeline | Workflow actions are pinned to commit SHAs, [`build.yml`](../../.github/workflows/build.yml) has read-only permissions, [`release.yml`](../../.github/workflows/release.yml) can write contents only in its one job and runs only on version tags, and the Gradle distribution is checked against `distributionSha256Sum` in [`gradle-wrapper.properties`](../../gradle/wrapper/gradle-wrapper.properties). Dependabot proposes updates of the pins. |
 | Dependencies | Every build plugin and library is checked against the SHA-256 in [`gradle/verification-metadata.xml`](../../gradle/verification-metadata.xml); a changed artifact fails the build. The checksums were recorded on first download, not checked against signatures. The Android runtime that Robolectric downloads for the screen tests is outside this check; it is used by tests only and is not part of the APK. |
+| Screen contents | [`MainActivity.onCreate`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L85) turns off the app's picture in the list of recent apps, so messages are not shown there. Tested in `MainActivityTest`. Screenshots stay possible on purpose: taking one is the user's own act. |
 | Sensors in the background | [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L80) stops listening when the app leaves the screen; the camera is bound to the screen's lifecycle. The activity hook has no automated test. |
 | Stored-data parsing | [`HistoryCodec`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryCodec.kt#L8) escapes tabs, line breaks and backslashes and skips unreadable lines; history is capped at 100 entries and quick messages at 12. |
 | Settings | Values read from storage are clamped to their ranges ([`MorseSettings.normalized`](../../app/src/main/kotlin/io/github/raulkivi/sosin/settings/MorseSettings.kt#L16)), so a corrupted file cannot cause a zero or extreme speed. |

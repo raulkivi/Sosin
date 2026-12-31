@@ -84,6 +84,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Messages are not shown when flipping through recent apps; taking a screenshot stays possible.
+        setRecentsScreenshotEnabled(false)
         enableEdgeToEdge()
         setContent {
             SosinTheme {

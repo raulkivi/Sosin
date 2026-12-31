@@ -37,6 +37,18 @@ Tips:
   exposure), hold the receiving phone still and prefer a slower speed (5–10 wpm). The light can be
   anywhere in the picture; a circle appears on it once its flashing has been noticed.
 
+## Privacy
+
+- **What you send is public.** Light, sound and vibration reach everyone nearby, and anyone who knows Morse code or
+  has a decoder can read it, also your position if you add it. Nothing is encrypted on the way. Do not send secrets.
+- **What you receive is unverified.** Anyone nearby can send; the app cannot tell who a message is from.
+- **Nothing leaves the phone otherwise.** The app has no internet access. History and quick messages are stored
+  encrypted, are not included in backups, and are not shown in the list of recent apps. Anyone holding the
+  unlocked phone can open the app and read the History tab; entries can be deleted there.
+- A started transmission continues with the screen off, until the message ends or you press Stop.
+
+Details are in the [threat model](docs/security/THREAT_MODEL.md).
+
 ## Build and install
 
 Requirements: JDK 17+ and the Android SDK (platform 35). Android Studio provides both.
