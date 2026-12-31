@@ -100,7 +100,7 @@ and the composables is plain Kotlin. Both lists live in the preferences file `me
 ## Known limits
 
 - History and quick messages are excluded from cloud backup and device-to-device transfer
-  ([threat T-03](../security/THREAT_MODEL.md#findings)), so they do not move to a new phone.
+  ([threat model](../security/THREAT_MODEL.md#controls-in-place)), so they do not move to a new phone.
 - A received text is saved only at Stop, Clear or a source switch (leaving the Receive tab and
   opening Settings stop listening, so they save too). If the app is closed or killed while it is
   still listening, that text is lost.

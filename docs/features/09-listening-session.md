@@ -18,7 +18,7 @@ appear. Listening can be stopped and the received text cleared.
 - Leaving the Receive tab stops listening ([12](12-app-shell.md)).
 - A non-empty received text is saved to the history at Stop, Clear and a source switch, once per session ([15](15-message-history.md)).
 - Listening stops when the app leaves the screen (Home, app switch, screen off), so the microphone and camera
-  are never used in the background ([threat T-04](../security/THREAT_MODEL.md#findings)). Rotating the phone does not stop it.
+  are never used in the background ([threat model](../security/THREAT_MODEL.md#controls-in-place)). Rotating the phone does not stop it.
 
 ## Implementation
 

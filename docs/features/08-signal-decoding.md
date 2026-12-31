@@ -54,4 +54,4 @@ On/off → Morse:
 
 - A message made only of equal marks (only `E`s or only `T`s) sent at a speed far from the receiver's own speed setting can be misread.
 - Only the latest 2000 on/off signals (roughly 250 characters) are kept, so memory and decoding time stay bounded
-  ([threat T-01](../security/THREAT_MODEL.md#findings)). In a longer session the beginning of the text drops off; use Clear between messages.
+  ([threat model](../security/THREAT_MODEL.md#controls-in-place)). In a longer session the beginning of the text drops off; use Clear between messages.
