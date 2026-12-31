@@ -36,6 +36,18 @@ class StoredHistoryRepository(
     @Synchronized
     override fun clear() = store(emptyList())
 
+    @Synchronized
+    override fun restore(entries: List<HistoryEntry>) {
+        var current = state.value
+        for (entry in entries) {
+            if (entry in current) continue
+            // The id may have been given to a newer message since the entry was removed.
+            val id = if (current.any { it.id == entry.id }) current.maxOf { it.id } + 1 else entry.id
+            current = current + entry.copy(id = id)
+        }
+        store(current.sortedWith(compareByDescending<HistoryEntry> { it.timestampMs }.thenByDescending { it.id }).take(maxEntries))
+    }
+
     private fun store(entries: List<HistoryEntry>) {
         if (entries == state.value) return
         state.value = entries

@@ -137,4 +137,64 @@ class StoredHistoryRepositoryTest {
         storage.content = "not a history"
         assertEquals(emptyList<HistoryEntry>(), repository().entries.value)
     }
+
+    @Test
+    fun `restore puts deleted entries back in their place with their own time`() {
+        val repository = repository()
+        clock.now = 1_000
+        repository.record(Direction.SENT, "one")
+        clock.now = 2_000
+        val two = repository.record(Direction.RECEIVED, "two")!!
+        clock.now = 3_000
+        repository.record(Direction.SENT, "three")
+        val deleted = repository.entries.value.first { it.id == two }
+
+        repository.delete(two)
+        repository.restore(listOf(deleted))
+
+        assertEquals(listOf("three", "two", "one"), repository.entries.value.map { it.text })
+        assertEquals(2_000, repository.entries.value[1].timestampMs)
+        assertEquals(repository.entries.value, repository().entries.value) // stored
+    }
+
+    @Test
+    fun `a restored entry gets a new id when its old one was taken meanwhile`() {
+        val repository = repository()
+        clock.now = 1_000
+        val one = repository.record(Direction.SENT, "one")!!
+        val deleted = repository.entries.value.single()
+        repository.delete(one)
+        clock.now = 2_000
+        repository.record(Direction.SENT, "newer") // takes the freed id
+
+        repository.restore(listOf(deleted))
+
+        assertEquals(listOf("newer", "one"), repository.entries.value.map { it.text })
+        assertEquals(2, repository.entries.value.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun `restoring an entry that is still there changes nothing`() {
+        val repository = repository()
+        repository.record(Direction.SENT, "one")
+        repository.restore(repository.entries.value)
+        assertEquals(listOf("one"), repository.entries.value.map { it.text })
+    }
+
+    @Test
+    fun `restore keeps to the size limit`() {
+        val repository = repository(maxEntries = 2)
+        clock.now = 1_000
+        val old = repository.record(Direction.SENT, "old")!!
+        val deleted = repository.entries.value.single()
+        repository.delete(old)
+        clock.now = 2_000
+        repository.record(Direction.SENT, "a")
+        clock.now = 3_000
+        repository.record(Direction.SENT, "b")
+
+        repository.restore(listOf(deleted))
+
+        assertEquals(listOf("b", "a"), repository.entries.value.map { it.text })
+    }
 }

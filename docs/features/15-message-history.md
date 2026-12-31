@@ -23,6 +23,7 @@ History:
 - The History tab lists the entries newest first with direction and local date and time.
 - Tapping an entry puts its text into the message field and opens the Send tab.
 - The bin icon deletes one entry; "Clear all" deletes everything after a confirmation.
+- After either, a bar at the bottom offers **Undo**, which puts the removed entries back in their place. Only the latest removal can be undone.
 - The history survives closing the app. Stored data that cannot be read is skipped, entry by entry.
 
 Quick messages:
@@ -32,7 +33,7 @@ Quick messages:
 - Tapping a chip replaces the message field with its text.
 - "Save message as quick message" adds the current message (trimmed) at the end. It is disabled when
   the message is blank, is already a quick message (ignoring case) or there are already 12.
-- The cross on a chip removes it; presets can be removed too, and an emptied list stays empty.
+- **Edit** switches the chips to removal: a tap on a chip removes it, **Done** ends it. Presets can be removed too, and an emptied list stays empty.
 - The chips and the button are disabled while sending.
 - Quick messages survive closing the app.
 
@@ -44,20 +45,20 @@ Quick messages:
 | Clock abstraction | [`WallClock`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L17) |
 | What Send and Receive may do with the history: save | [`MessageRecorder`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L22) |
 | History storage abstraction | [`HistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L32) |
-| Quick message storage abstraction | [`QuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L40) |
-| Presets, maximum count, the "can be added" rule | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L47), [`canAdd`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L53) |
+| Quick message storage abstraction | [`QuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L43) |
+| Presets, maximum count, the "can be added" rule | [`QuickMessages`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L50), [`canAdd`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/MessageHistory.kt#L56) |
 | Stored text format (one item per line, escaped) | [`HistoryCodec`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryCodec.kt#L8) |
 | Ids, timestamps, newest first, limit of 100, replace, delete, clear | [`StoredHistoryRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L15), [`record`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L24) |
-| Quick message list with presets until something is stored | [`StoredQuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L51) |
+| Quick message list with presets until something is stored | [`StoredQuickMessageRepository`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L63) |
 | Persistence abstraction and its adapter (app preferences) | [`TextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/StoredRepositories.kt#L8), [`SharedPreferencesTextStorage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/SharedPreferencesTextStorage.kt#L7) |
 | Saving a sent message | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L55) |
 | Saving a received message once per session | [`ReceiveViewModel.saveToHistory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L153), [`startNewSession`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L160), called from [`stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L85), [`clear`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L93) and [`selectSource`](../../app/src/main/kotlin/io/github/raulkivi/sosin/receive/ReceiveViewModel.kt#L65) |
 | History screen logic | [`HistoryViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/HistoryViewModel.kt#L6) |
 | Quick message logic | [`QuickMessagesViewModel`](../../app/src/main/kotlin/io/github/raulkivi/sosin/history/QuickMessagesViewModel.kt#L6) |
-| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L43), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L100) |
-| Quick message chips and the save button | [`QuickMessageRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L121) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L44) |
-| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L129), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L161) in `SosinApp` |
-| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L65) |
+| History list, delete, clear with confirmation, time format | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L50), [`HistoryRow`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt#L94) |
+| Quick message chips and the save button | [`QuickMessageCard`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L106) in [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L54) |
+| History tab, reusing an entry on the Send tab | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L83), [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L120) in `SosinApp` |
+| Wiring: storage files, system clock, who gets which interface | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 
 `SendViewModel` and `ReceiveViewModel` receive only a `MessageRecorder`; reading, deleting and
 clearing are available to `HistoryViewModel` alone. Everything except `SharedPreferencesTextStorage`

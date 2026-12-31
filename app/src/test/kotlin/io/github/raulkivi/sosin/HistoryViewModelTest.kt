@@ -29,6 +29,35 @@ class HistoryViewModelTest {
     }
 
     @Test
+    fun `undo brings back the entry that was just deleted`() {
+        val one = repository.record(Direction.SENT, "one")!!
+        repository.record(Direction.RECEIVED, "two")
+        vm.delete(one)
+        vm.undo()
+        assertEquals(listOf("two", "one"), vm.entries.value.map { it.text })
+    }
+
+    @Test
+    fun `undo brings back a cleared history`() {
+        repository.record(Direction.SENT, "one")
+        repository.record(Direction.RECEIVED, "two")
+        vm.clear()
+        vm.undo()
+        assertEquals(listOf("two", "one"), vm.entries.value.map { it.text })
+    }
+
+    @Test
+    fun `undo works once and only for the latest removal`() {
+        val one = repository.record(Direction.SENT, "one")!!
+        val two = repository.record(Direction.RECEIVED, "two")!!
+        vm.delete(one)
+        vm.delete(two)
+        vm.undo()
+        vm.undo()
+        assertEquals(listOf("two"), vm.entries.value.map { it.text })
+    }
+
+    @Test
     fun `clear removes all entries`() {
         repository.record(Direction.SENT, "one")
         repository.record(Direction.RECEIVED, "two")

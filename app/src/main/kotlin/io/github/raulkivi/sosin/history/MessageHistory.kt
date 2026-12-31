@@ -34,6 +34,9 @@ interface HistoryRepository : MessageRecorder {
     val entries: StateFlow<List<HistoryEntry>>
     fun delete(id: Long)
     fun clear()
+
+    /** Puts removed [entries] back where their time places them; used to undo a removal. */
+    fun restore(entries: List<HistoryEntry>)
 }
 
 /** The one-tap preset messages; implementations keep them across app restarts. */

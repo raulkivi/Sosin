@@ -34,7 +34,7 @@ Facts that shape the analysis (checked in the code):
   ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L4)). It has **no `INTERNET` permission**, so
   no data can leave the device over the network.
 - The only exported component is the launcher activity
-  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L21)); it accepts no intent data. There are no
+  ([`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L22)); it accepts no intent data. The only intent the app sends opens its own page in the system settings. There are no
   services, receivers, providers, deep links, WebViews, native code of its own or logging calls.
 - Audio and camera frames are reduced to one brightness/loudness number per block and discarded; they are never
   written to storage.
@@ -108,7 +108,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
   into device-to-device transfer, where it is outside the user's control and outside this app's protection.
 - **Fix:** [`data_extraction_rules.xml`](../../app/src/main/res/xml/data_extraction_rules.xml) excludes the
   `messages` preferences file from both cloud backup and device transfer; it is referenced from
-  [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L14). Settings (speed, tone) are not sensitive and
+  [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml#L15). Settings (speed, tone) are not sensitive and
   are still backed up.
 - **Test:** none automated (manifest configuration); Android lint no longer reports `DataExtractionRules`.
 - **Residual:** history does not move to a new phone.
@@ -118,7 +118,7 @@ Out of scope: a rooted or compromised device, and physical attacks on hardware.
 - **Threat:** listening was tied to the view model, not to the screen. After pressing Home or switching apps the
   microphone recording kept running until the system intervened, which the user does not expect from a tool that
   shows what it hears.
-- **Fix:** [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L98) stops listening whenever the app leaves the screen
+- **Fix:** [`MainActivity.onStop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L71) stops listening whenever the app leaves the screen
   (not on rotation). The camera was already bound to the screen's lifecycle. Stopping also saves the received
   text to the history.
 - **Test:** none automated for the activity hook; `ReceiveViewModel.stop` itself is covered by `ReceiveViewModelTest`.

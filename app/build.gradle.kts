@@ -31,6 +31,23 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true // the screen tests render the real UI on the JVM
+            all {
+                it.systemProperty("roborazzi.test.record", "true") // they also save a picture of each screen
+                // Robolectric fetches its Android runtime when the tests start. Maven Central limits how often
+                // that large file may be downloaded from one address, so Google's mirror of Central is used.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+            }
+        }
+    }
+}
+
+// The unit tests exercise the same code in both build types; running them once is enough,
+// and the screen tests need a test activity that only the debug build has.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { it.enableUnitTest = false }
 }
 
 dependencies {
@@ -53,4 +70,9 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.26.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.26.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

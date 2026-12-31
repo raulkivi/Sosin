@@ -2,20 +2,21 @@ package io.github.raulkivi.sosin.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.raulkivi.sosin.settings.MorseSettings
 import io.github.raulkivi.sosin.settings.TestToneUiState
@@ -36,17 +37,10 @@ fun SettingsScreen(
     val stopTestTone by rememberUpdatedState(onStopTestTone)
     DisposableEffect(Unit) { onDispose { stopTestTone() } }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        Text("Morse signal", style = MaterialTheme.typography.titleMedium)
-
+    ActionScreen(modifier = modifier) {
         IntSetting(
-            title = "Speed: ${settings.wpm} words per minute",
+            title = "Speed",
+            valueText = "${settings.wpm} words per minute",
             description = "How fast messages are sent. The receiver detects the sender's speed by itself.",
             value = settings.wpm,
             range = MorseSettings.WPM_RANGE,
@@ -55,7 +49,8 @@ fun SettingsScreen(
         )
 
         IntSetting(
-            title = "Tone frequency: ${settings.toneHz} Hz",
+            title = "Tone frequency",
+            valueText = "${settings.toneHz} Hz",
             description = "Pitch of the beeps that are sent. A receiving phone finds the tone by itself " +
                 "(${MorseSettings.TONE_HZ_RANGE.first}–${MorseSettings.TONE_HZ_RANGE.last} Hz) and starts listening at its own setting.",
             value = settings.toneHz,
@@ -64,9 +59,9 @@ fun SettingsScreen(
             onChange = onToneHzChange,
         )
 
-        TestTone(testTone, onPlayTestTone, onStopTestTone)
+        SectionCard(title = "Test tone") { TestTone(testTone, onPlayTestTone, onStopTestTone) }
 
-        OutlinedButton(onClick = onReset, enabled = settings != MorseSettings()) { Text("Reset to defaults") }
+        TextButton(onClick = onReset, enabled = settings != MorseSettings()) { Text("Reset to defaults") }
     }
 }
 
@@ -74,9 +69,9 @@ fun SettingsScreen(
 private fun TestTone(state: TestToneUiState, onPlay: () -> Unit, onStop: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (state.playing) {
-            OutlinedButton(onClick = onStop) { Text("Stop test tone") }
+            FilledTonalButton(onClick = onStop) { Text("Stop test tone") }
         } else {
-            Button(onClick = onPlay) { Text("Play test tone") }
+            FilledTonalButton(onClick = onPlay) { Text("Play test tone") }
         }
         Text(
             "Plays the letter V (· · · –) at the speed and frequency above, so you can check volume and pitch.",
@@ -91,20 +86,30 @@ private fun TestTone(state: TestToneUiState, onPlay: () -> Unit, onStop: () -> U
 @Composable
 private fun IntSetting(
     title: String,
+    valueText: String,
     description: String,
     value: Int,
     range: IntRange,
     step: Int,
     onChange: (Int) -> Unit,
 ) {
-    Column {
-        Text(title, style = MaterialTheme.typography.labelLarge)
+    SectionCard(title = title) {
+        Text(valueText, style = MaterialTheme.typography.titleLarge)
         Slider(
             value = value.toFloat(),
             onValueChange = { onChange(it.roundToInt()) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first) / step - 1,
+            // A screen reader says what is being set and to what, not just a percentage.
+            modifier = Modifier.semantics {
+                contentDescription = title
+                stateDescription = valueText
+            },
         )
-        Text(description, style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("${range.first}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${range.last}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
