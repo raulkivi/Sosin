@@ -1,0 +1,62 @@
+package io.github.raulkivi.sosin.core
+
+/**
+ * Converts a stream of measured levels (brightness, tone amplitude) into on/off [Signal]s.
+ *
+ * The on/off threshold adapts to the lowest and highest level seen during the last
+ * [windowMs], so it works in a dark room as well as in daylight. A carrier is only
+ * recognised when the highest level exceeds the lowest by both [minContrastRatio]
+ * and [minAbsoluteRange]; anything less is treated as noise.
+ */
+class EdgeDetector(
+    private val windowMs: Long = 10_000,
+    private val minContrastRatio: Double = 2.0,
+    private val minAbsoluteRange: Double = 0.0,
+    private val hysteresis: Double = 0.1,
+) {
+    private class Sample(val timestampMs: Long, val level: Double)
+
+    private val window = ArrayDeque<Sample>()
+    private val completed = mutableListOf<Signal>()
+    private var lastEdgeMs: Long? = null
+
+    var isOn: Boolean = false
+        private set
+
+    fun accept(timestampMs: Long, level: Double) {
+        if (lastEdgeMs == null) lastEdgeMs = timestampMs
+        window.addLast(Sample(timestampMs, level))
+        while (window.first().timestampMs < timestampMs - windowMs) window.removeFirst()
+
+        val on = classify(level)
+        if (on != isOn) {
+            completed += Signal(isOn, timestampMs - lastEdgeMs!!)
+            lastEdgeMs = timestampMs
+            isOn = on
+        }
+    }
+
+    /** All signals so far, the last one being the signal still in progress at [nowMs]. */
+    fun signals(nowMs: Long): List<Signal> {
+        val start = lastEdgeMs ?: return emptyList()
+        val current = nowMs - start
+        return if (current > 0) completed + Signal(isOn, current) else completed.toList()
+    }
+
+    fun reset() {
+        window.clear()
+        completed.clear()
+        lastEdgeMs = null
+        isOn = false
+    }
+
+    private fun classify(level: Double): Boolean {
+        val low = window.minOf { it.level }
+        val high = window.maxOf { it.level }
+        val range = high - low
+        val carrierPresent = range > 0 && range >= minAbsoluteRange && high >= minContrastRatio * low
+        if (!carrierPresent) return false
+        val margin = if (isOn) -hysteresis else hysteresis
+        return level > low + range * (0.5 + margin)
+    }
+}

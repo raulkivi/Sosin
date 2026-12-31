@@ -1,1 +1,66 @@
 # Sosin
+
+Send and receive messages in Morse code with a Samsung Galaxy S24 or newer
+(any phone running Android 14+ works). No network, account or server is involved:
+one phone flashes, beeps or buzzes the message and the other one watches or listens.
+
+*Sosin* is Estonian for "whisper".
+
+## What it does
+
+| | How |
+|---|---|
+| **Send** | Type a message. It is shown as Morse and transmitted with the **flashlight**, **sound** (beeps) and/or **vibration**. |
+| **Receive by sound** | The microphone listens for the beep tone and the message appears as it is decoded. |
+| **Receive by light** | Point the back camera at the flashing light; brightness changes are decoded. |
+| **Settings** | The gear icon opens Settings: signal **speed** (5–20 words per minute, default 10) and **tone frequency** (400–1200 Hz, default 800). They are remembered between launches. |
+
+The receiver works out the sender's speed by itself, so both phones do not need the same speed setting. They do need the same tone frequency.
+
+Supported characters: A–Z, 0–9, `. , ? ' ! / ( ) & : ; = + - _ " $ @` and the Estonian
+letters Ä Ö Ü Õ Š Ž. Õ has no Morse code of its own and is sent as Ö (`---.`), so it arrives as Ö.
+
+## Using it
+
+1. **Phone A – Receive tab:** pick *Microphone* or *Camera*, tap **Listen** and grant the permission.
+2. **Phone B – Send tab:** type the message, choose the channels, tap **Send**.
+3. Phone A shows the dots and dashes and the decoded text. **Clear** starts over.
+
+Tips:
+
+- Sound: keep the phones within a metre or two and turn media volume up.
+- Light: hold the receiving phone still, keep the light in the middle of the picture, and prefer
+  a dim room and a slower speed (5–10 wpm). The camera's auto-exposure works against sudden
+  brightness changes, so light is less reliable than sound.
+
+## Build and install
+
+Requirements: JDK 17+ and the Android SDK (platform 35). Android Studio provides both.
+
+```bash
+./gradlew test                 # all unit tests (core + app)
+./gradlew :app:assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:installDebug    # install on a phone connected over USB (USB debugging enabled)
+```
+
+Every pull request is also built by GitHub Actions, which attaches the debug APK
+(`sosin-debug-apk`) to the workflow run.
+
+## Project layout
+
+- `core/` – pure Kotlin library with all Morse logic; no Android dependency, fully unit tested.
+- `app/` – the Android app (Jetpack Compose), a thin shell around `core`.
+
+Documentation lives in `docs/`:
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) – overall design.
+- [docs/features/](docs/features/README.md) – one file per feature with links to the code and tests that implement it, and how to change or add features.
+
+## Status and known limits
+
+- Unit tests cover the Morse logic and both view models, including an end-to-end test that
+  synthesizes noisy audio and decodes it again. The hardware classes (flashlight, speaker,
+  vibration, microphone, camera) are thin adapters and have **not yet been tried on a real phone**.
+- A message whose marks are all the same length (for example only `E`s or only `T`s) cannot reveal
+  the sender's speed; the receiver then assumes its own speed setting.
+- Text input only; there is no on-screen telegraph key.
