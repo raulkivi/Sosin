@@ -29,7 +29,7 @@ A transmission can be stopped at any time.
 | Scheduling and parallel transmission, error handling | [`SendViewModel.send`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L55) |
 | Message length limit | [`SendUiState.MAX_MESSAGE_LENGTH`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L32) |
 | Cancelling | [`SendViewModel.stop`](../../app/src/main/kotlin/io/github/raulkivi/sosin/send/SendViewModel.kt#L75) |
-| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L54), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L206) |
+| Screen layout | [`SendScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L56), [`MorseText`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SendScreen.kt#L211) |
 | Which transmitter serves which channel | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
 
 ## Tests
@@ -48,4 +48,4 @@ A transmission can be stopped at any time.
 
 - Text input only; there is no on-screen telegraph key.
 - A message is saved to the history when its transmission starts, whether or not it completes ([15](15-message-history.md)).
-- Screen texts are English and hard-coded in the composables.
+- Messages from the system when sending fails (after "Could not send:") are not translated.

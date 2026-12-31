@@ -30,6 +30,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import io.github.raulkivi.sosin.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,10 +83,10 @@ private val ReceiveIcon: ImageVector = materialIcon(name = "Receive") {
     }
 }
 
-private enum class Tab(val label: String, val icon: ImageVector) {
-    SEND("Send", Icons.AutoMirrored.Filled.Send),
-    RECEIVE("Receive", ReceiveIcon),
-    HISTORY("History", Icons.AutoMirrored.Filled.List),
+private enum class Tab(@StringRes val label: Int, val icon: ImageVector) {
+    SEND(R.string.tab_send, Icons.AutoMirrored.Filled.Send),
+    RECEIVE(R.string.tab_receive, ReceiveIcon),
+    HISTORY(R.string.tab_history, Icons.AutoMirrored.Filled.List),
 }
 
 /** Below this height (a phone on its side) the large title would leave too little room for content. */
@@ -109,6 +112,9 @@ fun SosinApp(
     val quickMessages by quickMessagesViewModel.messages.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val undoLabel = stringResource(R.string.action_undo)
+    val messageDeleted = stringResource(R.string.history_message_deleted)
+    val historyCleared = stringResource(R.string.history_cleared)
 
     fun select(newTab: Tab) {
         // The flashlight and the camera cannot be used at once, and hearing our own beeps is pointless.
@@ -133,7 +139,7 @@ fun SosinApp(
     fun offerUndo(message: String) {
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val result = snackbar.showSnackbar(message, actionLabel = "Undo", duration = SnackbarDuration.Long)
+            val result = snackbar.showSnackbar(message, actionLabel = undoLabel, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) historyViewModel.undo()
         }
     }
@@ -144,18 +150,18 @@ fun SosinApp(
     val largeTitle = LocalConfiguration.current.screenHeightDp >= LARGE_TITLE_MIN_HEIGHT_DP
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val barColors = TopAppBarDefaults.largeTopAppBarColors(containerColor = background, scrolledContainerColor = background)
-    val title: @Composable () -> Unit = { Text(if (showSettings) "Settings" else tab.label) }
+    val title: @Composable () -> Unit = { Text(stringResource(if (showSettings) R.string.settings_title else tab.label)) }
     val navigationIcon: @Composable () -> Unit = {
         if (showSettings) {
             IconButton(onClick = { showSettings = false }) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
         }
     }
     val actions: @Composable () -> Unit = {
         if (!showSettings) {
             IconButton(onClick = ::openSettings) {
-                Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings_title))
             }
         }
     }
@@ -185,7 +191,7 @@ fun SosinApp(
                             selected = tab == it,
                             onClick = { select(it) },
                             icon = { Icon(it.icon, contentDescription = null) },
-                            label = { Text(it.label) },
+                            label = { Text(stringResource(it.label)) },
                         )
                     }
                 }
@@ -223,11 +229,11 @@ fun SosinApp(
                 onUse = { useMessage(it.text) },
                 onDelete = {
                     historyViewModel.delete(it)
-                    offerUndo("Message deleted")
+                    offerUndo(messageDeleted)
                 },
                 onClear = {
                     historyViewModel.clear()
-                    offerUndo("History cleared")
+                    offerUndo(historyCleared)
                 },
                 modifier = screen,
             )

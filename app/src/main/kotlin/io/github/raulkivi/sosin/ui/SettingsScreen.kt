@@ -13,6 +13,8 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.ui.Alignment
 import io.github.raulkivi.sosin.settings.ToneScale
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.raulkivi.sosin.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -42,9 +44,9 @@ fun SettingsScreen(
 
     ActionScreen(modifier = modifier) {
         IntSetting(
-            title = "Speed",
-            valueText = "${settings.wpm} words per minute",
-            description = "How fast messages are sent. The receiver detects the sender's speed by itself.",
+            title = stringResource(R.string.settings_speed),
+            valueText = stringResource(R.string.settings_speed_value, settings.wpm),
+            description = stringResource(R.string.settings_speed_description),
             value = settings.wpm,
             range = MorseSettings.WPM_RANGE,
             step = 1,
@@ -52,11 +54,9 @@ fun SettingsScreen(
         )
 
         IntSetting(
-            title = "Tone frequency",
-            valueText = "${settings.toneHz} Hz",
-            description = "Pitch of the beeps that are sent. A receiving phone finds the tone by itself and starts " +
-                "listening at its own setting. Tones around 600–1000 Hz are easiest to follow by ear. Above about " +
-                "${HARD_TO_HEAR_HZ} Hz the speaker gets quieter and many people no longer hear the tone.",
+            title = stringResource(R.string.settings_tone),
+            valueText = stringResource(R.string.settings_tone_value, settings.toneHz),
+            description = stringResource(R.string.settings_tone_description, HARD_TO_HEAR_HZ),
             value = settings.toneHz,
             range = MorseSettings.TONE_HZ_RANGE,
             step = MorseSettings.TONE_HZ_STEP,
@@ -65,9 +65,9 @@ fun SettingsScreen(
             valueAt = ToneScale::toHz,
         )
 
-        SectionCard(title = "Test tone") { TestTone(testTone, onPlayTestTone, onStopTestTone) }
+        SectionCard(title = stringResource(R.string.settings_test_tone)) { TestTone(testTone, onPlayTestTone, onStopTestTone) }
 
-        TextButton(onClick = onReset, enabled = settings != MorseSettings()) { Text("Reset to defaults") }
+        TextButton(onClick = onReset, enabled = settings != MorseSettings()) { Text(stringResource(R.string.settings_reset)) }
     }
 }
 
@@ -75,16 +75,16 @@ fun SettingsScreen(
 private fun TestTone(state: TestToneUiState, onPlay: () -> Unit, onStop: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (state.playing) {
-            FilledTonalButton(onClick = onStop) { Text("Stop test tone") }
+            FilledTonalButton(onClick = onStop) { Text(stringResource(R.string.settings_test_stop)) }
         } else {
-            FilledTonalButton(onClick = onPlay) { Text("Play test tone") }
+            FilledTonalButton(onClick = onPlay) { Text(stringResource(R.string.settings_test_play)) }
         }
         Text(
-            "Plays the letter V (· · · –) at the speed and frequency above, so you can check volume and pitch.",
+            stringResource(R.string.settings_test_description),
             style = MaterialTheme.typography.bodySmall,
         )
         state.error?.let {
-            Text("The test tone could not be played: $it", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.settings_test_error, it), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -106,18 +106,20 @@ private fun IntSetting(
     valueAt: (Float) -> Int = { range.first + (it * (range.last - range.first) / step).roundToInt() * step },
 ) {
     val stepCount = (range.last - range.first) / step
+    val lowerLabel = stringResource(R.string.settings_lower, title.lowercase())
+    val raiseLabel = stringResource(R.string.settings_raise, title.lowercase())
     SectionCard(title = title) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(valueText, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             FilledTonalIconButton(
                 onClick = { onChange(value - step) },
                 enabled = value > range.first,
-                modifier = Modifier.semantics { contentDescription = "Lower ${title.lowercase()}" },
+                modifier = Modifier.semantics { contentDescription = lowerLabel },
             ) { Text("−", style = MaterialTheme.typography.titleLarge) }
             FilledTonalIconButton(
                 onClick = { onChange(value + step) },
                 enabled = value < range.last,
-                modifier = Modifier.semantics { contentDescription = "Raise ${title.lowercase()}" },
+                modifier = Modifier.semantics { contentDescription = raiseLabel },
             ) { Text("+", style = MaterialTheme.typography.titleLarge) }
         }
         Slider(

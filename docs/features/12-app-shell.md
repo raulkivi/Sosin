@@ -21,10 +21,10 @@ runs on Android 14 or newer.
 | Responsibility | Code |
 |---|---|
 | Composition root: which concrete classes are used | [`MainActivity.viewModelFactory`](../../app/src/main/kotlin/io/github/raulkivi/sosin/MainActivity.kt#L38) |
-| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L83), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L113) |
-| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L120) |
-| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L125) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L94) |
-| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L54) |
+| Tabs and mutual exclusion of sending and receiving | [`Tab`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L86), [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L97), [`select`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L119) |
+| Reusing a history entry on the Send tab | [`useMessage`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L126) |
+| Opening and closing Settings | [`openSettings`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L131) and the top bar in [`SosinApp`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L97) |
+| Theme | [`SosinTheme`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/SosinApp.kt#L57) |
 | Permissions, optional hardware, launcher entry | [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 | Supported Android versions, dependencies | [`app/build.gradle.kts`](../../app/build.gradle.kts) |
 | Launcher icon | [`ic_launcher_foreground.xml`](../../app/src/main/res/drawable/ic_launcher_foreground.xml) |

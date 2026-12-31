@@ -54,6 +54,12 @@ Sending, editing quick messages, undo after a delete, and dark mode:
 | U-16 | Empty history was one line of text in a corner | Low | Centred empty state with icon | [`HistoryScreen`](../../app/src/main/kotlin/io/github/raulkivi/sosin/ui/HistoryScreen.kt) |
 | U-17 | No themed (monochrome) launcher icon; no predictive back animation | Low | Monochrome icon layer; predictive back enabled | [`ic_launcher.xml`](../../app/src/main/res/mipmap-anydpi/ic_launcher.xml), [`AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) |
 
+| U-18 | All texts were hard-coded in English | Medium | Texts moved to resources; Estonian translation; language selectable per app in the system settings | [17 Languages](../features/17-languages.md) |
+
+Estonian:
+
+![The four screens in Estonian](screens-estonian.png)
+
 ## Already in line
 
 - Colours follow the phone's palette and light/dark mode.
@@ -65,7 +71,6 @@ Sending, editing quick messages, undo after a delete, and dark mode:
 
 | # | Item | Why it is open | Recommendation |
 |---|---|---|---|
-| O-01 | All texts are hard-coded in English | Sizeable mechanical change best done together with a translation | Move texts to `strings.xml` and add an Estonian translation |
 | O-02 | Not verified on a Galaxy phone or with TalkBack | No device available | Walk through each screen on an S24 with default and largest font size, and with TalkBack |
 | O-03 | Material components, not Samsung's own widgets | Samsung publishes no Compose library; the look is approximated with Material 3 | Accept, or restyle further (One UI fonts cannot be bundled) |
 | O-04 | No haptic feedback on actions | Minor | Add a light haptic on Send, Listen and Undo |

@@ -104,13 +104,13 @@ fun SectionCard(
 /** The one main action of a screen. */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = ACTION_HEIGHT)) { Text(text) }
+    Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = ACTION_HEIGHT)) { Text(text, maxLines = 1) }
 }
 
 /** A lesser action next to the main one. */
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = ACTION_HEIGHT)) { Text(text) }
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = ACTION_HEIGHT)) { Text(text, maxLines = 1) }
 }
 
 private val ACTION_HEIGHT = 52.dp

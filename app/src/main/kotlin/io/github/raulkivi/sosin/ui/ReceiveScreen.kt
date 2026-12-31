@@ -23,6 +23,8 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.raulkivi.sosin.R
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -46,8 +48,8 @@ import io.github.raulkivi.sosin.receive.SignalMeter
 import io.github.raulkivi.sosin.settings.MorseSettings
 
 private val sourceLabels = mapOf(
-    ReceiveSource.MICROPHONE to "Microphone",
-    ReceiveSource.CAMERA to "Camera",
+    ReceiveSource.MICROPHONE to R.string.source_microphone,
+    ReceiveSource.CAMERA to R.string.source_camera,
 )
 
 private val ReceiveSource.permission
@@ -90,37 +92,38 @@ fun ReceiveScreen(
         modifier = modifier,
         actions = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SecondaryButton("Clear", onClear, Modifier.weight(1f), enabled = state.morse.isNotEmpty())
+                SecondaryButton(stringResource(R.string.receive_clear), onClear, Modifier.weight(2f), enabled = state.morse.isNotEmpty())
                 if (state.listening) {
-                    PrimaryButton("Stop listening", onStop, Modifier.weight(2f))
+                    PrimaryButton(stringResource(R.string.receive_stop), onStop, Modifier.weight(3f))
                 } else {
-                    PrimaryButton("Listen", ::listen, Modifier.weight(2f))
+                    PrimaryButton(stringResource(R.string.receive_listen), ::listen, Modifier.weight(3f))
                 }
             }
         },
     ) {
         // The result comes first: it is what the screen is for.
-        SectionCard(title = "Received message") {
+        SectionCard(title = stringResource(R.string.receive_result_title)) {
             SelectionContainer {
                 Text(
-                    state.text.ifEmpty { if (state.listening) "Listening…" else "Nothing received yet" },
+                    state.text.ifEmpty { stringResource(if (state.listening) R.string.receive_listening else R.string.receive_nothing) },
                     style = MaterialTheme.typography.headlineSmall,
                     color = if (state.text.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                     // A screen reader announces the text as it arrives.
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            MorseText(label = "Morse code", value = state.morse)
+            MorseText(label = stringResource(R.string.morse_code), value = state.morse)
         }
 
         if (permissionDenied) {
             SectionCard {
                 Text(
-                    "Sosin needs permission to use the ${if (state.source == ReceiveSource.CAMERA) "camera" else "microphone"} " +
-                        "to receive this way. You can allow it in the app's settings.",
+                    stringResource(
+                        if (state.source == ReceiveSource.CAMERA) R.string.receive_permission_camera else R.string.receive_permission_microphone,
+                    ),
                     color = MaterialTheme.colorScheme.error,
                 )
-                TextButton(onClick = { context.startActivity(appSettingsIntent(context.packageName)) }) { Text("Open app settings") }
+                TextButton(onClick = { context.startActivity(appSettingsIntent(context.packageName)) }) { Text(stringResource(R.string.receive_open_settings)) }
             }
         }
 
@@ -133,25 +136,25 @@ fun ReceiveScreen(
                     .clip(RoundedCornerShape(CARD_CORNER)),
             )
             Text(
-                "Hold the phone still with the flashing light anywhere in the picture. A circle marks the light being read.",
+                stringResource(R.string.receive_camera_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
 
         if (state.listening) {
-            SectionCard(title = "Signal", action = { SignalIndicator(state.signalOn) }) {
+            SectionCard(title = stringResource(R.string.receive_signal_title), action = { SignalIndicator(state.signalOn) }) {
                 SignalMeterBar(meter)
             }
         }
 
-        SectionCard(title = "Receive with") {
+        SectionCard(title = stringResource(R.string.receive_with)) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 ReceiveSource.entries.forEachIndexed { index, source ->
                     SegmentedButton(
                         selected = state.source == source,
                         onClick = { onSelectSource(source) },
                         shape = SegmentedButtonDefaults.itemShape(index, ReceiveSource.entries.size),
-                    ) { Text(sourceLabels.getValue(source)) }
+                    ) { Text(stringResource(sourceLabels.getValue(source))) }
                 }
             }
             if (state.source == ReceiveSource.MICROPHONE) {
@@ -162,7 +165,7 @@ fun ReceiveScreen(
                 )
             } else {
                 Text(
-                    "Reads a flashing light with the back camera.",
+                    stringResource(R.string.receive_camera_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -175,12 +178,13 @@ fun ReceiveScreen(
 private fun appSettingsIntent(packageName: String) =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
 
+@Composable
 private fun toneDescription(detectedHz: Int?, configuredHz: Int): String {
-    val range = "${MorseSettings.TONE_HZ_RANGE.first}–${MorseSettings.TONE_HZ_RANGE.last} Hz"
+    val range = stringResource(R.string.tone_range, MorseSettings.TONE_HZ_RANGE.first, MorseSettings.TONE_HZ_RANGE.last)
     return when (detectedHz) {
-        null -> "The tone is found automatically ($range), starting at $configuredHz Hz (change in Settings)"
-        configuredHz -> "Listening at $detectedHz Hz; a tone at another frequency ($range) is found automatically"
-        else -> "Found a tone at $detectedHz Hz (your setting is $configuredHz Hz)"
+        null -> stringResource(R.string.receive_tone_auto, range, configuredHz)
+        configuredHz -> stringResource(R.string.receive_tone_listening, detectedHz, range)
+        else -> stringResource(R.string.receive_tone_found, detectedHz, configuredHz)
     }
 }
 
@@ -193,7 +197,7 @@ private fun SignalIndicator(on: Boolean) {
                 .clip(CircleShape)
                 .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         )
-        Text(if (on) "Signal" else "Waiting", style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(if (on) R.string.signal_on else R.string.signal_waiting), style = MaterialTheme.typography.labelMedium)
     }
 }
 

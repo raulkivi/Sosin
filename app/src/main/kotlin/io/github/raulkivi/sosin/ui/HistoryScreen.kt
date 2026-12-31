@@ -26,6 +26,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import io.github.raulkivi.sosin.R
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,8 +45,8 @@ import java.text.DateFormat
 import java.util.Date
 
 private val directionLabels = mapOf(
-    Direction.SENT to "Sent",
-    Direction.RECEIVED to "Received",
+    Direction.SENT to R.string.direction_sent,
+    Direction.RECEIVED to R.string.direction_received,
 )
 
 @Composable
@@ -74,11 +77,12 @@ fun HistoryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Tap a message to send it again",
+                        stringResource(R.string.history_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f), // a long hint wraps; the button keeps its one line
                     )
-                    TextButton(onClick = { confirmClear = true }) { Text("Clear all") }
+                    TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.history_clear_all)) }
                 }
             }
             // The rows form one card: only the first and the last row have rounded corners.
@@ -107,15 +111,15 @@ fun HistoryScreen(
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("Clear history?") },
-            text = { Text("All ${entries.size} saved messages will be deleted.") },
+            title = { Text(stringResource(R.string.history_clear_title)) },
+            text = { Text(pluralStringResource(R.plurals.history_clear_text, entries.size, entries.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     onClear()
-                }) { Text("Clear all") }
+                }) { Text(stringResource(R.string.history_clear_all)) }
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -130,9 +134,9 @@ private fun EmptyHistory(modifier: Modifier = Modifier) {
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text("No messages yet", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.history_empty_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Messages you send and receive appear here.",
+                stringResource(R.string.history_empty_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -146,13 +150,13 @@ private fun HistoryRow(entry: HistoryEntry, time: String, onUse: () -> Unit, onD
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Use as message", onClick = onUse)
+            .clickable(onClickLabel = stringResource(R.string.history_use), onClick = onUse)
             .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "${directionLabels.getValue(entry.direction)} · $time",
+                stringResource(R.string.history_entry_header, stringResource(directionLabels.getValue(entry.direction)), time),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (entry.direction == Direction.SENT) {
                     MaterialTheme.colorScheme.primary
@@ -163,7 +167,7 @@ private fun HistoryRow(entry: HistoryEntry, time: String, onUse: () -> Unit, onD
             Text(entry.text, style = MaterialTheme.typography.bodyLarge, maxLines = 4, overflow = TextOverflow.Ellipsis)
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete ${entry.text}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.history_delete, entry.text), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
