@@ -27,6 +27,8 @@ import io.github.raulkivi.sosin.ui.SosinTheme
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Rule
+import org.junit.Assert.assertEquals
+import android.content.Intent
 import io.github.raulkivi.sosin.location.LocationSource
 import io.github.raulkivi.sosin.core.GeoPosition
 import org.robolectric.Shadows.shadowOf
@@ -165,6 +167,21 @@ class AppScreensTest {
 
         compose.onNodeWithText("Undo").performClick()
         compose.onNodeWithText("SOS").assertExists()
+    }
+
+    @Test
+    fun `a position in a history entry opens in a map`() {
+        history.record(Direction.RECEIVED, "SOS N59.4370 E24.7535")
+        history.record(Direction.RECEIVED, "TERE")
+        showApp()
+        compose.onNodeWithText("History").performClick()
+        picture("history-location")
+        compose.onNodeWithContentDescription("Open in map: TERE").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("Open in map: SOS N59.4370 E24.7535").performClick()
+        val started = shadowOf(ApplicationProvider.getApplicationContext<Application>()).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW, started.action)
+        assertEquals("geo:59.4370,24.7535?q=59.4370,24.7535", started.dataString)
     }
 
     @Test

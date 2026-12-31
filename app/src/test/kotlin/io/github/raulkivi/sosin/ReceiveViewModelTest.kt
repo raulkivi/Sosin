@@ -26,6 +26,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import io.github.raulkivi.sosin.core.GeoPosition
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReceiveViewModelTest {
@@ -65,6 +66,17 @@ class ReceiveViewModelTest {
         samplesFor("sos").forEach { microphoneLevels.emit(it) }
         assertEquals("... --- ...", vm.state.value.morse)
         assertEquals("SOS", vm.state.value.text)
+    }
+
+    @Test
+    fun `a position in the received message is recognised`() = runTest {
+        vm.start()
+        assertEquals(null, vm.state.value.position)
+        samplesFor("sos n59.4370 e24.7535").forEach { microphoneLevels.emit(it) }
+        assertEquals("SOS N59.4370 E24.7535", vm.state.value.text)
+        assertEquals(GeoPosition(59.437, 24.7535), vm.state.value.position)
+        vm.clear()
+        assertEquals(null, vm.state.value.position)
     }
 
     @Test

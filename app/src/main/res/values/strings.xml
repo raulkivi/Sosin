@@ -9,6 +9,9 @@
     <string name="action_back">Back</string>
     <string name="action_undo">Undo</string>
     <string name="action_cancel">Cancel</string>
+    <string name="open_map">Open in map</string>
+    <string name="open_map_of">Open in map: %1$s</string>
+    <string name="no_map_app">No map app was found on this phone.</string>
     <string name="morse_code">Morse code</string>
     <string name="tone_range">%1$d–%2$d Hz</string>
     <string name="send_message_title">Message</string>

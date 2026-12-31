@@ -1,6 +1,8 @@
 package io.github.raulkivi.sosin.receive
 
 import androidx.lifecycle.ViewModel
+import io.github.raulkivi.sosin.core.LocationText
+import io.github.raulkivi.sosin.core.GeoPosition
 import androidx.lifecycle.viewModelScope
 import io.github.raulkivi.sosin.core.DecibelLevelScale
 import io.github.raulkivi.sosin.core.EdgeDetector
@@ -31,7 +33,10 @@ data class ReceiveUiState(
     val signalOn: Boolean = false,
     /** Tone frequency the microphone is currently locked onto; null when not listening by microphone. */
     val detectedToneHz: Int? = null,
-)
+) {
+    /** The position written in the received text, if there is one. */
+    val position: GeoPosition? get() = LocationText.find(text)
+}
 
 /** Where the signal meter stands: the current level and the on/off threshold, each 0..1 along the bar. */
 data class SignalMeter(val level: Float = 0f, val threshold: Float = 0f)
